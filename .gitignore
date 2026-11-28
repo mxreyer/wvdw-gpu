@@ -1,0 +1,10 @@
+build/
+build-*/
+.cache/
+compile_commands.json
+*.ncu-rep
+*.nsys-rep
+.DS_Store
+
+# Private planning notes, not for the public repo
+wvdw-gpu-handoff.md

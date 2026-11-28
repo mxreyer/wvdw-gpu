@@ -1,0 +1,58 @@
+cmake_minimum_required(VERSION 3.24)
+project(wvdw_gpu LANGUAGES CXX)
+
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
+
+# CUDA is optional: the header-only library and its host tests build with any
+# C++17 compiler (e.g. on macOS). GPU targets are added only when nvcc exists.
+include(CheckLanguage)
+check_language(CUDA)
+if(CMAKE_CUDA_COMPILER)
+  if(NOT DEFINED CMAKE_CUDA_ARCHITECTURES)
+    set(CMAKE_CUDA_ARCHITECTURES 75)  # T4 (Colab/Kaggle); override with -D
+  endif()
+  enable_language(CUDA)
+  set(CMAKE_CUDA_STANDARD 17)
+  set(CMAKE_CUDA_STANDARD_REQUIRED ON)
+  set(WVDW_HAVE_CUDA ON)
+else()
+  message(STATUS "No CUDA compiler found: building host-only targets")
+  set(WVDW_HAVE_CUDA OFF)
+endif()
+
+add_library(wvdw INTERFACE)
+target_include_directories(wvdw INTERFACE ${CMAKE_CURRENT_SOURCE_DIR}/include)
+
+if(MSVC)
+  set(WVDW_WARNINGS /W4)
+else()
+  set(WVDW_WARNINGS -Wall -Wextra -Wpedantic)
+endif()
+
+enable_testing()
+
+# Step 1: host unit tests for the spinor library (float and double).
+if(EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/tests/spinor_tests.cpp)
+  add_executable(spinor_tests tests/spinor_tests.cpp)
+  target_link_libraries(spinor_tests PRIVATE wvdw)
+  target_compile_options(spinor_tests PRIVATE ${WVDW_WARNINGS})
+  add_test(NAME spinor_tests COMMAND spinor_tests)
+endif()
+
+# Step 2: GPU targets (added once the sources exist).
+if(WVDW_HAVE_CUDA)
+  if(EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/src/main.cu)
+    add_executable(aa_ffbar src/main.cu)
+    target_include_directories(aa_ffbar PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
+    target_link_libraries(aa_ffbar PRIVATE wvdw)
+    set_target_properties(aa_ffbar PROPERTIES CUDA_SEPARABLE_COMPILATION OFF)
+  endif()
+  if(EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/tests/aa_ffbar_checks.cu)
+    add_executable(aa_ffbar_checks tests/aa_ffbar_checks.cu)
+    target_include_directories(aa_ffbar_checks PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
+    target_link_libraries(aa_ffbar_checks PRIVATE wvdw)
+    add_test(NAME aa_ffbar_checks COMMAND aa_ffbar_checks)
+  endif()
+endif()
