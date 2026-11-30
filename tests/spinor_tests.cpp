@@ -19,8 +19,8 @@ std::ostream& operator<<(std::ostream& os, const complex<T>& a) {
     return os;
 }
 
-template <typename T>
-std::ostream& operator<<(std::ostream& os, const spinor<T>& phi) {
+template <typename T, index I>
+std::ostream& operator<<(std::ostream& os, const spinor<T,I>& phi) {
     os << "(" << phi.one << ", " << phi.two << ")";
     return os;
 }
@@ -40,8 +40,8 @@ T random_real(std::mt19937& gen) {
     return x;
 }
 
-template <typename T>
-spinor<T> random_spinor(std::mt19937& gen) {
+template <typename T, index I>
+spinor<T,I> random_spinor(std::mt19937& gen) {
     auto a = wvdw::random_complex<T>(gen);
     auto b = wvdw::random_complex<T>(gen);
     return {a, b};
@@ -132,105 +132,171 @@ void test_unary_minus(std::mt19937& gen) {
 
 // spinor tests
 
-template <typename T>
+template <typename T, wvdw::index I>
 void test_spinorprod_sign() {
-    auto phi = wvdw::spinor<T>{{T(1),T(0)},{T(0),T(0)}};
-    auto psi = wvdw::spinor<T>{{T(0),T(0)},{T(1),T(0)}};
+    auto phi = wvdw::spinor<T,I>{{T(1),T(0)},{T(0),T(0)}};
+    auto psi = wvdw::spinor<T,I>{{T(0),T(0)},{T(1),T(0)}};
     wvdw::complex<T> one{T(1), T(0)};
     check("spinorprod sign", abs(phi*psi - one),10);
 }
 
-template <typename T>
+template <typename T, wvdw::index I>
 void test_spinorprod_antisymm(std::mt19937& gen) {
     for (int i = 0; i < 100; ++i) {
-        auto phi = wvdw::random_spinor<T>(gen);
-        auto psi = wvdw::random_spinor<T>(gen);
+        auto phi = wvdw::random_spinor<T,I>(gen);
+        auto psi = wvdw::random_spinor<T,I>(gen);
         check("spinorprod antisymm", abs(phi*psi + psi*phi),10);
     }
 }
 
+template <typename T, wvdw::index I>
+void test_dotted_product(std::mt19937& gen) {
+    for (int i = 0; i < 100; ++i) {
+        auto phi = wvdw::random_spinor<T,I>(gen);
+        auto psi = wvdw::random_spinor<T,I>(gen);
+        check("dotted product", abs(conj(phi*psi) + conj(psi)*conj(phi)),10);
+    }
+}
+
+template <typename T, wvdw::index I>
+void test_raised_product(std::mt19937& gen) {
+    for (int i = 0; i < 100; ++i) {
+        auto phi = wvdw::random_spinor<T,I>(gen);
+        auto psi = wvdw::random_spinor<T,I>(gen);
+        check("raised product",abs(phi*psi - raise(phi)*raise(psi)),10);
+    }
+}
+
 template <typename T>
+void test_spinorprod_vs_contract(std::mt19937& gen) {
+    for (int i = 0; i < 100; ++i) {
+        auto phi = wvdw::random_spinor<T,wvdw::index::l>(gen);
+        auto psi = wvdw::random_spinor<T,wvdw::index::l>(gen);
+        check("spinorprod vs contract 1", abs(phi*psi - contract(phi,raise(psi))),10);
+        check("spinorprod vs contract 2", abs(phi*psi + contract(raise(phi),psi)),10);
+        check("spinorprod vs contract 3", abs(conj(phi*psi) - contract(conj(phi),conj(raise(psi)))),10);
+        check("spinorprod vs contract 4", abs(conj(phi*psi) + contract(conj(raise(phi)),conj(psi))),10);
+    }
+}
+
+template <typename T, wvdw::index I>
 void test_schouten(std::mt19937& gen) {
     for (int i = 0; i < 100; ++i) {
-        auto phi = wvdw::random_spinor<T>(gen);
-        auto psi = wvdw::random_spinor<T>(gen);
-        auto xi  = wvdw::random_spinor<T>(gen);
-        auto eta = wvdw::random_spinor<T>(gen);
+        auto phi = wvdw::random_spinor<T,I>(gen);
+        auto psi = wvdw::random_spinor<T,I>(gen);
+        auto xi  = wvdw::random_spinor<T,I>(gen);
+        auto eta = wvdw::random_spinor<T,I>(gen);
         check("schouten", abs((phi*psi)*(xi*eta) + (phi*xi)*(eta*psi) + (phi*eta)*(psi*xi)),20);
+    }
+}
+
+template <typename T, wvdw::index I>
+void test_dotdot(std::mt19937& gen) {
+    for (int i = 0; i < 100; ++i) {
+        auto phi = wvdw::random_spinor<T,I>(gen);
+        auto res = conj(conj(phi));
+        check("dotdot one",abs(res.one-phi.one),10);
+        check("dotdot two",abs(res.two-phi.two),10);
+    }
+}
+
+template <typename T, wvdw::index I>
+void test_raiselower(std::mt19937& gen) {
+    for (int i = 0; i < 100; ++i) {
+        auto phi = wvdw::random_spinor<T,I>(gen);
+        auto res = raise(lower(phi));
+        check("raiselower one",abs(res.one-phi.one),10);
+        check("raiselower two",abs(res.two-phi.two),10);
+    }
+}
+
+template <typename T, wvdw::index I>
+void test_lowerraise(std::mt19937& gen) {
+    for (int i = 0; i < 100; ++i) {
+        auto phi = wvdw::random_spinor<T,I>(gen);
+        auto res = lower(raise(phi));
+        check("lowerraise one",abs(res.one-phi.one),10);
+        check("lowerraise two",abs(res.two-phi.two),10);
     }
 }
 
 int main() {
 
-    // complex numbers
-    double x(10.);
-    wvdw::complex<double> z1{1.0, 1.0};
-    wvdw::complex<double> z2{3.0, 5.0};
-    std::cout << "x=" << x <<"\n";
-    std::cout << "z1=" << z1 <<"\n";
-    std::cout << "z2=" << z2 <<"\n";
-    std::cout << "-z1=" << -z1 <<"\n";
-    std::cout << "z1+z2=" << z1+z2 <<"\n";
-    std::cout << "z1-z2=" << z1-z2 <<"\n";
-    std::cout << "z1*z2=" << z1*z2 <<"\n";
-    std::cout << "x*z1=" << x*z1 <<"\n";
-    std::cout << "z1*x=" << z1*x <<"\n";
-    std::cout << "z1/z2=" << z1/z2 <<"\n";
-    std::cout << "z1/x=" << z1/x <<"\n";
-    std::cout << "conj(z1)=" << conj(z1) <<"\n";
-    std::cout << "|z1|^2=" << abs2(z1) <<"\n";
-    std::cout << "|z1|=" << abs(z1) <<"\n";
-    std::cout << "arg(z1)=" << arg(z1) <<"\n";
-    std::cout << "arg(conj(-z1))=" << arg(conj(-z1)) <<"\n";
-    std::cout << "arg(-z1)=" << arg(-z1) <<"\n";
-    std::cout << "arg(conj(z1))=" << arg(conj(z1)) <<"\n";
-    std::cout << "\n";
-
-    // spinors
-    double sqrt2(std::sqrt(2.));
-    wvdw::complex<double> opi{1.,1.};
-    wvdw::spinor<double> phi{{1., -1.}, { 1.,  1.}};
-    wvdw::spinor<double> psi{{1.,  1.}, {-1., -1.}};
-    phi=phi/sqrt2;
-    psi=psi/sqrt2;
-    std::cout << "phi=" << phi <<"\n";
-    std::cout << "psi=" << psi <<"\n";
-    std::cout << "<phi psi>=" << phi*psi <<"\n";
-    std::cout << "phi*(1+i)=" << phi*opi <<"\n";
-    std::cout << "(1+i)*phi=" << opi*phi <<"\n";
-    std::cout << "phi*2=" << phi*2. <<"\n";
-    std::cout << "2*phi=" << 2.*phi <<"\n";
-    std::cout << "phi/(1+i)=" << phi/opi <<"\n";
-    std::cout << "phi/2=" << phi/2. <<"\n";
-    std::cout << "phi=" << phi <<"\n";
-    std::cout << "phi=" << phi <<"\n";
-
-    // unit tests
+    // seed rng for unit tests
     std::mt19937 gen(12345);
+
     // complex
     test_complex_commutes<float>(gen);
     test_complex_commutes<double>(gen);
+
     test_imagi_square<float>();
     test_imagi_square<double>();
+
     test_abs_mult<float>(gen);
     test_abs_mult<double>(gen);
+
     test_mult_conj<float>(gen);
     test_mult_conj<double>(gen);
+
     test_mult_div<float>(gen);
     test_mult_div<double>(gen);
+
     test_realmult_div<float>(gen);
     test_realmult_div<double>(gen);
+
     test_mult_real_vs_complex<float>(gen);
     test_mult_real_vs_complex<double>(gen);
+
     test_unary_minus<float>(gen);
     test_unary_minus<double>(gen);
+    
     // spinor
-    test_spinorprod_sign<float>();
-    test_spinorprod_sign<double>();
-    test_spinorprod_antisymm<float>(gen);
-    test_spinorprod_antisymm<double>(gen);
-    test_schouten<float>(gen);
-    test_schouten<double>(gen);
+    test_spinorprod_sign<float,wvdw::index::l>();
+    test_spinorprod_sign<double,wvdw::index::l>();
+    test_spinorprod_sign<double,wvdw::index::ld>();
+    test_spinorprod_sign<double,wvdw::index::u>();
+    test_spinorprod_sign<double,wvdw::index::ud>();
+
+    test_spinorprod_antisymm<float,wvdw::index::l>(gen);
+    test_spinorprod_antisymm<double,wvdw::index::l>(gen);
+    test_spinorprod_antisymm<double,wvdw::index::ld>(gen);
+    test_spinorprod_antisymm<double,wvdw::index::u>(gen);
+    test_spinorprod_antisymm<double,wvdw::index::ud>(gen);
+
+    test_dotted_product<float,wvdw::index::l>(gen);
+    test_dotted_product<double,wvdw::index::l>(gen);
+    test_dotted_product<double,wvdw::index::ld>(gen);
+    test_dotted_product<double,wvdw::index::u>(gen);
+    test_dotted_product<double,wvdw::index::ud>(gen);
+
+    test_raised_product<float,wvdw::index::l>(gen);
+    test_raised_product<double,wvdw::index::l>(gen);
+    test_raised_product<double,wvdw::index::ld>(gen);
+
+    test_spinorprod_vs_contract<float>(gen);
+    test_spinorprod_vs_contract<double>(gen);
+
+    test_schouten<float,wvdw::index::l>(gen);
+    test_schouten<double,wvdw::index::l>(gen);
+    test_schouten<double,wvdw::index::ld>(gen);
+    test_schouten<double,wvdw::index::u>(gen);
+    test_schouten<double,wvdw::index::ud>(gen);
+
+    test_dotdot<float,wvdw::index::l>(gen);
+    test_dotdot<double,wvdw::index::l>(gen);
+    test_dotdot<double,wvdw::index::ld>(gen);
+    test_dotdot<double,wvdw::index::u>(gen);
+    test_dotdot<double,wvdw::index::ud>(gen);
+
+    test_lowerraise<float,wvdw::index::l>(gen);
+    test_lowerraise<double,wvdw::index::l>(gen);
+    test_lowerraise<double,wvdw::index::ld>(gen);
+    
+    test_raiselower<float,wvdw::index::u>(gen);
+    test_raiselower<double,wvdw::index::u>(gen);
+    test_raiselower<double,wvdw::index::ud>(gen);
+
+    // summarize unit tests
     std::cout << failures << " failures\n";
     return failures == 0 ? 0 : 1;
 }
