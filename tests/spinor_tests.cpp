@@ -4,6 +4,7 @@
 #include <limits>
 #include <random>
 #include <wvdw/spinor.hpp>
+#include <wvdw/fourvector.hpp>
 
 int failures(0);
 
@@ -26,11 +27,9 @@ std::ostream& operator<<(std::ostream& os, const spinor<T,I>& phi) {
 }
 
 template <typename T>
-complex<T> random_complex(std::mt19937& gen) {
-    std::uniform_real_distribution<T> dist(T(-1),T(1));
-    T re = dist(gen);
-    T im = dist(gen);
-    return {re, im};
+std::ostream& operator<<(std::ostream& os, const fourvector<T>& v) {
+    os << "(" << v.zero << ", " << v.one << ", " << v.two << ", " << v.three << ")";
+    return os;
 }
 
 template <typename T>
@@ -40,11 +39,29 @@ T random_real(std::mt19937& gen) {
     return x;
 }
 
+template <typename T>
+complex<T> random_complex(std::mt19937& gen) {
+    std::uniform_real_distribution<T> dist(T(-1),T(1));
+    T re = dist(gen);
+    T im = dist(gen);
+    return {re, im};
+}
+
 template <typename T, index I>
 spinor<T,I> random_spinor(std::mt19937& gen) {
     auto a = wvdw::random_complex<T>(gen);
     auto b = wvdw::random_complex<T>(gen);
     return {a, b};
+}
+
+template <typename T>
+fourvector<T> random_fourvector(std::mt19937& gen) {
+    std::uniform_real_distribution<T> dist(T(-1),T(1));
+    T zero = dist(gen);
+    T one = dist(gen);
+    T two = dist(gen);
+    T three = dist(gen);
+    return {zero, one, two, three};
 }
 
 } // namespace wvdw
@@ -220,6 +237,81 @@ void test_lowerraise(std::mt19937& gen) {
     }
 }
 
+// fourvector
+
+template <typename T>
+void test_unit_products() {
+    for (int i = 0; i < 100; ++i) {
+        auto e0 = wvdw::fourvector<T>{T(1),T(0),T(0),T(0)};
+        auto e1 = wvdw::fourvector<T>{T(0),T(1),T(0),T(0)};
+        auto e2 = wvdw::fourvector<T>{T(0),T(0),T(1),T(0)};
+        auto e3 = wvdw::fourvector<T>{T(0),T(0),T(0),T(1)};
+        check("unit product e0e0", e0*e0-1,10);
+        check("unit product e1e1", e1*e1+1,10);
+        check("unit product e2e2", e2*e2+1,10);
+        check("unit product e3e3", e3*e3+1,10);
+        check("unit product e0e1", e0*e1,10);
+        check("unit product e1e3", e1*e3,10);
+    }
+}
+
+template <typename T>
+void test_fourvector_commutes(std::mt19937& gen) {
+    for (int i = 0; i < 100; ++i) {
+        auto v = wvdw::random_fourvector<T>(gen);
+        auto w = wvdw::random_fourvector<T>(gen);
+        check("forvector commutes", abs(v*w - w*v),10);
+    }
+}
+
+template <typename T>
+void test_fourvector_associative(std::mt19937& gen) {
+    for (int i = 0; i < 100; ++i) {
+        auto a = wvdw::random_real<T>(gen);
+        auto v = wvdw::random_fourvector<T>(gen);
+        auto w = wvdw::random_fourvector<T>(gen);
+        check("fourvector associative left 1", abs(a*(v*w) - v*(a*w)),10);
+        check("fourvector associative left 2", abs(a*(v*w) - (a*v)*w),10);
+        check("fourvector associative right 1", abs((v*w)*a - (v*a)*w),10);
+        check("fourvector associative right 1", abs((v*w)*a - v*(w*a)),10);
+    }
+}
+
+template <typename T>
+void test_fourvector_div(std::mt19937& gen) {
+    for (int i = 0; i < 100; ++i) {
+        auto a = wvdw::random_real<T>(gen);
+        auto v = wvdw::random_fourvector<T>(gen);
+        auto res = (a*v)/a;
+        check("fourvector div 0", abs(res.zero-v.zero),10);
+        check("fourvector div 1", abs(res.one-v.one),10);
+        check("fourvector div 2", abs(res.two-v.two),10);
+        check("fourvector div 3", abs(res.three-v.three),10);
+    }
+}
+
+template <typename T>
+void test_lightlike(std::mt19937& gen) {
+    for (int i = 0; i < 100; ++i) {
+        using std::sqrt;
+        auto v = wvdw::random_fourvector<T>(gen);
+        v.zero = spatnorm(v) ;
+        check("lightlike", abs(v*v),10);
+    }
+}
+
+template <typename T>
+void test_mass2(std::mt19937& gen) {
+    for (int i = 0; i < 100; ++i) {
+        using std::sqrt;
+        auto m = wvdw::random_real<T>(gen);
+        auto m2=m*m;
+        auto v = wvdw::random_fourvector<T>(gen);
+        v.zero = sqrt(m2 + spatnorm2(v)) ;
+        check("mass2", abs(mass2(v) - m2),10);
+    }
+}
+
 int main() {
 
     // seed rng for unit tests
@@ -295,6 +387,26 @@ int main() {
     test_raiselower<float,wvdw::index::u>(gen);
     test_raiselower<double,wvdw::index::u>(gen);
     test_raiselower<double,wvdw::index::ud>(gen);
+
+    // fourvector
+
+    test_unit_products<float>();
+    test_unit_products<double>();
+
+    test_fourvector_commutes<float>(gen);
+    test_fourvector_commutes<double>(gen);
+
+    test_fourvector_associative<float>(gen);
+    test_fourvector_associative<double>(gen);
+
+    test_fourvector_div<float>(gen);
+    test_fourvector_div<double>(gen);
+
+    test_lightlike<float>(gen);
+    test_lightlike<double>(gen);
+
+    test_mass2<float>(gen);
+    test_mass2<double>(gen);
 
     // summarize unit tests
     std::cout << failures << " failures\n";
