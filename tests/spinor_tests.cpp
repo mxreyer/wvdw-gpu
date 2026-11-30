@@ -177,6 +177,7 @@ void test_dotted_product(std::mt19937& gen) {
 
 template <typename T, wvdw::index I>
 void test_raised_product(std::mt19937& gen) {
+    static_assert(I == wvdw::index::l || I == wvdw::index::ld, "test_raised_product needs a lower index");
     for (int i = 0; i < 100; ++i) {
         auto phi = wvdw::random_spinor<T,I>(gen);
         auto psi = wvdw::random_spinor<T,I>(gen);
@@ -219,6 +220,7 @@ void test_dotdot(std::mt19937& gen) {
 
 template <typename T, wvdw::index I>
 void test_raiselower(std::mt19937& gen) {
+    static_assert(I == wvdw::index::u || I == wvdw::index::ud, "test_raiselower needs an upper index");
     for (int i = 0; i < 100; ++i) {
         auto phi = wvdw::random_spinor<T,I>(gen);
         auto res = raise(lower(phi));
@@ -229,6 +231,7 @@ void test_raiselower(std::mt19937& gen) {
 
 template <typename T, wvdw::index I>
 void test_lowerraise(std::mt19937& gen) {
+    static_assert(I == wvdw::index::l || I == wvdw::index::ld, "test_raiselower needs a lower index");
     for (int i = 0; i < 100; ++i) {
         auto phi = wvdw::random_spinor<T,I>(gen);
         auto res = lower(raise(phi));

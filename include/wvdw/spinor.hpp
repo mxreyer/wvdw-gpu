@@ -24,6 +24,34 @@ WVDW_HD constexpr index dot_ind(index ind) {
     }
 }
 
+// raise index (does nothing on index that is already upper)
+WVDW_HD constexpr index raise_ind(index ind) {
+    switch (ind) {
+        case index::l:
+            return index::u;
+        case index::u:
+            return index::u;
+        case index::ld:
+            return index::ud;   
+        case index::ud:
+            return index::ud;
+    }
+}
+
+// lower index (does nothing on index that is already lower)
+WVDW_HD constexpr index lower_ind(index ind) {
+    switch (ind) {
+        case index::l:
+            return index::l;
+        case index::u:
+            return index::l;
+        case index::ld:
+            return index::ld;   
+        case index::ud:
+            return index::ld;
+    }
+}
+
 // spinor with index of type I
 template <typename T, index I>
 struct spinor {
@@ -38,22 +66,16 @@ WVDW_HD spinor<T, dot_ind(I)> conj(spinor<T,I> phi) {
 }
 
 // raise index
-template <typename T>
-WVDW_HD spinor<T, index::u> raise(spinor<T,index::l> phi) {
-    return {phi.two, -phi.one};
-}
-template <typename T>
-WVDW_HD spinor<T, index::ud> raise(spinor<T,index::ld> phi) {
+template <typename T, index I>
+WVDW_HD spinor<T, raise_ind(I)> raise(spinor<T,I> phi) {
+    static_assert(I == index::l || I == index::ld, "raise needs a lower index");
     return {phi.two, -phi.one};
 }
 
 // lower index
-template <typename T>
-WVDW_HD spinor<T, index::l> lower(spinor<T,index::u> phi) {
-    return {-phi.two, phi.one};
-}
-template <typename T>
-WVDW_HD spinor<T, index::ld> lower(spinor<T,index::ud> phi) {
+template <typename T, index I>
+WVDW_HD spinor<T, lower_ind(I)> lower(spinor<T,I> phi) {
+    static_assert(I == index::u || I == index::ud, "lower needs an upper index");
     return {-phi.two, phi.one};
 }
 
