@@ -241,18 +241,16 @@ void test_lowerraise(std::mt19937& gen) {
 
 template <typename T>
 void test_unit_products() {
-    for (int i = 0; i < 100; ++i) {
-        auto e0 = wvdw::fourvector<T>{T(1),T(0),T(0),T(0)};
-        auto e1 = wvdw::fourvector<T>{T(0),T(1),T(0),T(0)};
-        auto e2 = wvdw::fourvector<T>{T(0),T(0),T(1),T(0)};
-        auto e3 = wvdw::fourvector<T>{T(0),T(0),T(0),T(1)};
-        check("unit product e0e0", abs(e0*e0-1),10);
-        check("unit product e1e1", abs(e1*e1+1),10);
-        check("unit product e2e2", abs(e2*e2+1),10);
-        check("unit product e3e3", abs(e3*e3+1),10);
-        check("unit product e0e1", abs(e0*e1),10);
-        check("unit product e1e3", abs(e1*e3),10);
-    }
+    auto e0 = wvdw::fourvector<T>{T(1),T(0),T(0),T(0)};
+    auto e1 = wvdw::fourvector<T>{T(0),T(1),T(0),T(0)};
+    auto e2 = wvdw::fourvector<T>{T(0),T(0),T(1),T(0)};
+    auto e3 = wvdw::fourvector<T>{T(0),T(0),T(0),T(1)};
+    check("unit product e0e0", abs(e0*e0-1),10);
+    check("unit product e1e1", abs(e1*e1+1),10);
+    check("unit product e2e2", abs(e2*e2+1),10);
+    check("unit product e3e3", abs(e3*e3+1),10);
+    check("unit product e0e1", abs(e0*e1),10);
+    check("unit product e1e3", abs(e1*e3),10);
 }
 
 template <typename T>
@@ -273,7 +271,7 @@ void test_fourvector_associative(std::mt19937& gen) {
         check("fourvector associative left 1", abs(a*(v*w) - v*(a*w)),10);
         check("fourvector associative left 2", abs(a*(v*w) - (a*v)*w),10);
         check("fourvector associative right 1", abs((v*w)*a - (v*a)*w),10);
-        check("fourvector associative right 1", abs((v*w)*a - v*(w*a)),10);
+        check("fourvector associative right 2", abs((v*w)*a - v*(w*a)),10);
     }
 }
 
@@ -288,6 +286,13 @@ void test_fourvector_div(std::mt19937& gen) {
         check("fourvector div 2", abs(res.two-v.two),10);
         check("fourvector div 3", abs(res.three-v.three),10);
     }
+}
+
+template <typename T>
+void test_spatnorm2() {
+    using std::sqrt;
+    auto v = wvdw::fourvector<T>{T(1),T(2),T(3),T(4)};
+    check("spatnorm2", spatnorm2(v)-T(29),10);
 }
 
 template <typename T>
@@ -401,6 +406,9 @@ int main() {
 
     test_fourvector_div<float>(gen);
     test_fourvector_div<double>(gen);
+
+    test_spatnorm2<float>();
+    test_spatnorm2<double>();
 
     test_lightlike<float>(gen);
     test_lightlike<double>(gen);
