@@ -246,12 +246,12 @@ void test_unit_products() {
         auto e1 = wvdw::fourvector<T>{T(0),T(1),T(0),T(0)};
         auto e2 = wvdw::fourvector<T>{T(0),T(0),T(1),T(0)};
         auto e3 = wvdw::fourvector<T>{T(0),T(0),T(0),T(1)};
-        check("unit product e0e0", e0*e0-1,10);
-        check("unit product e1e1", e1*e1+1,10);
-        check("unit product e2e2", e2*e2+1,10);
-        check("unit product e3e3", e3*e3+1,10);
-        check("unit product e0e1", e0*e1,10);
-        check("unit product e1e3", e1*e3,10);
+        check("unit product e0e0", abs(e0*e0-1),10);
+        check("unit product e1e1", abs(e1*e1+1),10);
+        check("unit product e2e2", abs(e2*e2+1),10);
+        check("unit product e3e3", abs(e3*e3+1),10);
+        check("unit product e0e1", abs(e0*e1),10);
+        check("unit product e1e3", abs(e1*e3),10);
     }
 }
 

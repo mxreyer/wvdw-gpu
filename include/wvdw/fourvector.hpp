@@ -56,7 +56,7 @@ WVDW_HD T mass2(fourvector<T> v) {
 template <typename T>
 WVDW_HD T mass(fourvector<T> v) {
     using std::sqrt;
-    return sqrt(m2(v));
+    return sqrt(mass2(v));
 }
 
 } // namespace wvdw
