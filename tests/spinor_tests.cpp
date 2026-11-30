@@ -292,7 +292,7 @@ template <typename T>
 void test_spatnorm2() {
     using std::sqrt;
     auto v = wvdw::fourvector<T>{T(1),T(2),T(3),T(4)};
-    check("spatnorm2", spatnorm2(v)-T(29),10);
+    check("spatnorm2", abs(spatnorm2(v)-T(29)),10);
 }
 
 template <typename T>
