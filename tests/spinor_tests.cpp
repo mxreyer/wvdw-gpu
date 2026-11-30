@@ -306,14 +306,14 @@ void test_lightlike(std::mt19937& gen) {
 }
 
 template <typename T>
-void test_mass2(std::mt19937& gen) {
+void test_mass(std::mt19937& gen) {
     for (int i = 0; i < 100; ++i) {
         using std::sqrt;
-        auto m = wvdw::random_real<T>(gen);
-        auto m2=m*m;
+        auto m = abs(wvdw::random_real<T>(gen));
+        m+=0.1; // make sure m2 is not tiny
         auto v = wvdw::random_fourvector<T>(gen);
-        v.zero = sqrt(m2 + spatnorm2(v)) ;
-        check("mass2", abs(mass2(v) - m2),10);
+        v.zero = sqrt(m*m + spatnorm2(v)) ;
+        check("mass", abs(mass(v) - m),10);
     }
 }
 
@@ -413,8 +413,8 @@ int main() {
     test_lightlike<float>(gen);
     test_lightlike<double>(gen);
 
-    test_mass2<float>(gen);
-    test_mass2<double>(gen);
+    test_mass<float>(gen);
+    test_mass<double>(gen);
 
     // summarize unit tests
     std::cout << failures << " failures\n";
