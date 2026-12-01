@@ -5,10 +5,10 @@ Equation numbers refer to S. Dittmaier, hep-ph/9805445 (Phys. Rev. D 59 (1998) 0
 ## Step 1 — spinor library (`include/wvdw/`, header-only, `__host__ __device__`, templated on `float`/`double`)
 
 ### Implementation
-- [ ] `complex.hpp`: own complex type `cplx<T>` (+, −, ×, ÷, conj, abs2, sqrt of real); no `std::complex`
-- [ ] host/device qualifier macro (expands to nothing without `__CUDACC__`/`__HIPCC__`)
-- [ ] `spinor.hpp`: 2-component spinor; ε (2.2); raise/lower (2.3); ⟨φψ⟩ and ⟨φψ⟩* (2.4)
-- [ ] `momentum.hpp`: 4-vector; Minkowski product; K_ȦB (2.9) and K^ȦB (2.10)
+- [x] `complex.hpp`: own complex type `cplx<T>` (+, −, ×, ÷, conj, abs2, sqrt of real); no `std::complex`
+- [x] host/device qualifier macro (expands to nothing without `__CUDACC__`/`__HIPCC__`)
+- [x] `spinor.hpp`: 2-component spinor; ε (2.2); raise/lower (2.3); ⟨φψ⟩ and ⟨φψ⟩* (2.4)
+- [x] `momentum.hpp`: 4-vector; Minkowski product; K_ȦB (2.9) and K^ȦB (2.10)
 - [ ] `momentum.hpp`: k → (λ₁, λ₂, n₁, n₂, κ₁, κ₂) (2.15), (2.17); massless k_A (2.20)
   - [ ] λ₂ as m²/(k⁰+|k|), not k⁰−|k|
   - [ ] n₁, n₂ without trig; k_T = 0 handled (φ = 0); stable √(|k|±k³)
@@ -16,10 +16,10 @@ Equation numbers refer to S. Dittmaier, hep-ph/9805445 (Phys. Rev. D 59 (1998) 0
 - [ ] `wavefunctions.hpp`: photon ε_±, ε*_± for a given gauge spinor (3.20)
 
 ### Tests (`tests/spinor_tests.cpp`): float and double; random momenta and momenta exactly along ±z
-- [ ] antisymmetry ⟨φψ⟩ = −⟨ψφ⟩, ⟨φφ⟩ = 0 (2.5)
-- [ ] Schouten identity (2.7)
-- [ ] K_ȦB P^ȦB = 2k·p (2.13)
-- [ ] K_ȦB K^ȦC = k² δ_B^C (2.14)
+- [x] antisymmetry ⟨φψ⟩ = −⟨ψφ⟩, ⟨φφ⟩ = 0 (2.5)
+- [x] Schouten identity (2.7)
+- [x] K_ȦB P^ȦB = 2k·p (2.13)
+- [x] K_ȦB K^ȦC = k² δ_B^C (2.14)
 - [ ] K_ȦB = Σᵢ κ_{i,Ȧ} κ_{i,B} (2.17); massless K_ȦB = k_Ȧ k_B (2.20)
 - [ ] ⟨nᵢnᵢ⟩ = 0, ⟨n₂n₁⟩ = 1 (2.18)
 - [ ] ⟨κ₂κ₁⟩ = √k² = m (2.19)
