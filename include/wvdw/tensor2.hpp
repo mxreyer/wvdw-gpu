@@ -1,7 +1,7 @@
 // include/wvdw/tensor2.hpp
 #pragma once
 
-#include <wvdw/spinor.hpp>
+#include <wvdw/index.hpp>
 
 namespace wvdw{
 
