@@ -14,6 +14,26 @@ struct tensor2 {
     complex<T> twotwo;
 };
 
+// tensor product with complex
+template <typename T, index I, index J>
+WVDW_HD tensor2<T,I,J> operator*(complex<T> z, tensor2<T,I,J> k) {
+    return {z*k.oneone, z*k.twoone, z*k.onetwo, z*k.twotwo};
+}
+template <typename T, index I, index J>
+WVDW_HD tensor2<T,I,J> operator*(tensor2<T,I,J> k, complex<T> z) {
+    return {k.oneone*z, k.twoone*z, k.onetwo*z, k.twotwo*z};
+}
+
+// spinor product with real
+template <typename T, index I, index J>
+WVDW_HD tensor2<T,I,J> operator*(T r, tensor2<T,I,J> k) {
+    return {r*k.oneone, r*k.twoone, r*k.onetwo, r*k.twotwo};
+}
+template <typename T, index I, index J>
+WVDW_HD tensor2<T,I,J> operator*(tensor2<T,I,J> k, T r) {
+    return {k.oneone*r, k.twoone*r, k.onetwo*r, k.twotwo*r};
+}
+
 // dot both indices
 template <typename T, index I, index J>
 WVDW_HD tensor2<T, dot_ind(I), dot_ind(J)> conj(tensor2<T,I,J> k) {
@@ -53,6 +73,17 @@ template <typename T, index I, index J, index M, index N>
 WVDW_HD complex<T> contract(tensor2<T,I,J> k, tensor2<T,M,N> p) {
     static_assert(is_contractable(I,M) && is_contractable(J,N), "contracted indices need to match (upper and lower, both (un)dotted)");
     return k.oneone*p.oneone + k.twoone*p.twoone + k.onetwo*p.onetwo + k.twotwo*p.twotwo;
+}
+
+// contract first index only
+template <typename T, index I, index J, index M, index N>
+WVDW_HD tensor2<T,J,N> contract_first(tensor2<T,I,J> k, tensor2<T,M,N> p) {
+    static_assert(is_contractable(I,M), "contracted indices need to match (upper and lower, both (un)dotted)");
+    auto oneone = k.oneone*p.oneone + k.twoone*p.twoone;
+    auto onetwo = k.oneone*p.onetwo + k.twoone*p.twotwo;
+    auto twoone = k.onetwo*p.oneone + k.twotwo*p.twoone;
+    auto twotwo = k.onetwo*p.onetwo + k.twotwo*p.twotwo;
+    return {oneone, twoone, onetwo, twotwo};
 }
 
 } // namespace wvdw

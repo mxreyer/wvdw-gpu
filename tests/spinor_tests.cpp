@@ -428,6 +428,7 @@ void test_mass(std::mt19937& gen) {
 template <typename T>
 void test_momtens() {
     auto v = wvdw::fourvector<T>{T(7),T(1),T(2),T(3)};
+    // lowering indices
     auto reslow = vec2tensor2(v);
     auto explow = wvdw::tensor2<T,wvdw::index::ld,wvdw::index::l>{
         {T(10),T(0)},{T(1),-T(2)},{T(1),T(2)},{T(4),T(0)}
@@ -436,6 +437,7 @@ void test_momtens() {
     check("momtens lower twoone",abs(reslow.twoone-explow.twoone),10);
     check("momtens lower onetwo",abs(reslow.onetwo-explow.onetwo),10);
     check("momtens lower twotwo",abs(reslow.twotwo-explow.twotwo),10);
+    // raising indices
     auto resup = raise_second(raise_first(reslow));
     auto expup = wvdw::tensor2<T,wvdw::index::ud,wvdw::index::u>{
         {T(4),T(0)},{-T(1),-T(2)},{-T(1),T(2)},{T(10),T(0)}
@@ -444,14 +446,23 @@ void test_momtens() {
     check("momtens upper twoone",abs(resup.twoone-expup.twoone),10);
     check("momtens upper onetwo",abs(resup.onetwo-expup.onetwo),10);
     check("momtens upper twotwo",abs(resup.twotwo-expup.twotwo),10);
+    // contraction of first components
+    auto resfirst = contract_first(reslow,resup);
+    auto expfirst = wvdw::tensor2<T,wvdw::index::l,wvdw::index::u>{
+        {T(35),T(0)},{T(0),T(0)},{T(0),T(0)},{T(35),T(0)}
+    };
+    check("momtens upper/lower first contract oneone",abs(resfirst.oneone-expfirst.oneone),10);
+    check("momtens upper/lower first contract twoone",abs(resfirst.twoone-expfirst.twoone),10);
+    check("momtens upper/lower first contract onetwo",abs(resfirst.onetwo-expfirst.onetwo),10);
+    check("momtens upper/lower first contract twotwo",abs(resfirst.twotwo-expfirst.twotwo),10);
+    // full contract
     auto rescontract = contract(reslow,resup);
     auto expcontract = wvdw::complex<T>{T(70),0};
-    check("momtens upper/lower contract",abs(rescontract-expcontract),10);
-
+    check("momtens upper/lower full contract",abs(rescontract-expcontract),10);
 }
 
 template <typename T>
-void test_momtens_contraction(std::mt19937& gen) {
+void test_momtens_contract(std::mt19937& gen) {
     for (int i = 0; i < 100; ++i) {
         auto k = wvdw::random_fourvector<T>(gen);
         auto p = wvdw::random_fourvector<T>(gen);
@@ -459,7 +470,37 @@ void test_momtens_contraction(std::mt19937& gen) {
         auto pmat = raise_first(raise_second(vec2tensor2(p)));
         auto exp = wvdw::complex<T>{T(2)*k*p,T(0)};
         auto res = contract(kmat,pmat);
-        check("momtens contraction", abs(exp - res),10);
+        check("momtens contract", abs(exp - res),10);
+    }
+}
+
+template <typename T>
+void test_momtens_contract_first() {
+    auto k = wvdw::fourvector<T>{T(1),T(0),T(0),T(0)};
+    auto p = wvdw::fourvector<T>{T(0),T(0),T(1),T(0)};
+    auto kmat = vec2tensor2(k);
+    auto pmat = raise_first(raise_second(vec2tensor2(p)));
+    auto res = contract_first(kmat,pmat);
+    auto exp = wvdw::tensor2<T,wvdw::index::l,wvdw::index::u>{
+        {T(0),T(0)},{T(0),-T(1)},{T(0),T(1)},{T(0),T(0)}
+    };
+    check("momtens contract first oneone",abs(res.oneone-exp.oneone),10);
+    check("momtens contract first twoone",abs(res.twoone-exp.twoone),10);
+    check("momtens contract first onetwo",abs(res.onetwo-exp.onetwo),10);
+    check("momtens contract first twotwo",abs(res.twotwo-exp.twotwo),10);
+}
+
+template <typename T>
+void test_momtens_contract_first_random(std::mt19937& gen) {
+    for (int i = 0; i < 100; ++i) {
+        auto k = wvdw::random_fourvector<T>(gen);
+        auto kmat = vec2tensor2(k);
+        auto exp = (k*k) * wvdw::tensor2<T,wvdw::index::l,wvdw::index::u>{{T(1),T(0)},{T(0),T(0)},{T(0),T(0)},{T(1),T(0)}};
+        auto res = contract_first(kmat,raise_first(raise_second(kmat)));
+        check("momtens contract first random oneone",abs(res.oneone-exp.oneone),10);
+        check("momtens contract first random twoone",abs(res.twoone-exp.twoone),10);
+        check("momtens contract first random onetwo",abs(res.onetwo-exp.onetwo),10);
+        check("momtens contract first random twotwo",abs(res.twotwo-exp.twotwo),10);
     }
 }
 
@@ -597,8 +638,14 @@ int main() {
     test_momtens<float>();
     test_momtens<double>();
 
-    test_momtens_contraction <float>(gen);
-    test_momtens_contraction <double>(gen);
+    test_momtens_contract <float>(gen);
+    test_momtens_contract <double>(gen);
+
+    test_momtens_contract_first <float>();
+    test_momtens_contract_first <double>();
+    
+    test_momtens_contract_first_random <float>(gen);
+    test_momtens_contract_first_random <double>(gen);
 
     // summarize unit tests
     std::cout << failures << " failures\n";
