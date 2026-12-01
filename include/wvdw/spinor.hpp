@@ -10,6 +10,41 @@ namespace wvdw{
 // index type: lower, upper, lower-dotted, upper-dotted
 enum class index { l, u, ld, ud };
 
+// check if upper index
+WVDW_HD constexpr bool is_upper(index ind) {
+    if (ind == index::u || ind == index::ud) return true;
+    return false;
+}
+
+// check if lower index
+WVDW_HD constexpr bool is_lower(index ind) {
+    if (ind == index::l || ind == index::ld) return true;
+    return false;
+}
+
+// check if dotted index
+WVDW_HD constexpr bool is_dotted(index ind) {
+    if (ind == index::ld || ind == index::ud) return true;
+    return false;
+}
+
+// check if dotting of two indices matches
+WVDW_HD constexpr bool is_dotsmatch(index ind1, index ind2) {
+    if (is_dotted(ind1) && is_dotted(ind2)) return true;
+    else if (!is_dotted(ind1) && !is_dotted(ind2)) return true;
+    return false;
+}
+
+// check if indices can be contracted
+WVDW_HD constexpr bool is_contractable(index ind1, index ind2) {
+    if (is_dotsmatch(ind1,ind2)) {
+        if ((is_upper(ind1) && is_lower(ind2)) || (is_upper(ind2) && is_lower(ind1))) {
+            return true;
+        }
+    }
+    return false;
+}
+
 // dotted <-> undotted index
 WVDW_HD constexpr index dot_ind(index ind) {
     switch (ind) {
@@ -79,21 +114,27 @@ WVDW_HD spinor<T, lower_ind(I)> lower(spinor<T,I> phi) {
     return {-phi.two, phi.one};
 }
 
-// spinor contractions
-template <typename T>
-WVDW_HD complex<T> contract(spinor<T,index::l> phi, spinor<T,index::u> psi) {
-    return phi.one*psi.one + phi.two*psi.two;
-}
-template <typename T>
-WVDW_HD complex<T> contract(spinor<T,index::u> phi, spinor<T,index::l> psi) {
-    return phi.one*psi.one + phi.two*psi.two;
-}
-template <typename T>
-WVDW_HD complex<T> contract(spinor<T,index::ld> phi, spinor<T,index::ud> psi) {
-    return phi.one*psi.one + phi.two*psi.two;
-}
-template <typename T>
-WVDW_HD complex<T> contract(spinor<T,index::ud> phi, spinor<T,index::ld> psi) {
+//// spinor contractions
+//template <typename T>
+//WVDW_HD complex<T> contract(spinor<T,index::l> phi, spinor<T,index::u> psi) {
+//    return phi.one*psi.one + phi.two*psi.two;
+//}
+//template <typename T>
+//WVDW_HD complex<T> contract(spinor<T,index::u> phi, spinor<T,index::l> psi) {
+//    return phi.one*psi.one + phi.two*psi.two;
+//}
+//template <typename T>
+//WVDW_HD complex<T> contract(spinor<T,index::ld> phi, spinor<T,index::ud> psi) {
+//    return phi.one*psi.one + phi.two*psi.two;
+//}
+//template <typename T>
+//WVDW_HD complex<T> contract(spinor<T,index::ud> phi, spinor<T,index::ld> psi) {
+//    return phi.one*psi.one + phi.two*psi.two;
+//}
+
+template <typename T, index I, index J>
+WVDW_HD complex<T> contract(spinor<T,I> phi, spinor<T,J> psi) {
+    static_assert(is_contractable(I,J),"contract needs matching indices (upper and lower, both (un)dotted)");
     return phi.one*psi.one + phi.two*psi.two;
 }
 
