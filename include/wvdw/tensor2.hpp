@@ -48,4 +48,11 @@ WVDW_HD tensor2<T, I, lower_ind(J)> lower_second(tensor2<T,I,J> k) {
     return {-k.onetwo, -k.twotwo, k.oneone, k.twoone};
 }
 
+// contract both indices
+template <typename T, index I, index J, index M, index N>
+WVDW_HD complex<T> contract(tensor2<T,I,J> k, tensor2<T,M,N> p) {
+    static_assert(is_contractable(I,M) && is_contractable(J,N), "contracted indices need to match (upper and lower, both (un)dotted)");
+    return k.oneone*p.oneone + k.twoone*p.twoone + k.onetwo*p.onetwo + k.twotwo*p.twotwo;
+}
+
 } // namespace wvdw

@@ -444,6 +444,23 @@ void test_momtens() {
     check("momtens upper twoone",abs(resup.twoone-expup.twoone),10);
     check("momtens upper onetwo",abs(resup.onetwo-expup.onetwo),10);
     check("momtens upper twotwo",abs(resup.twotwo-expup.twotwo),10);
+    auto rescontract = contract(reslow,resup);
+    auto expcontract = wvdw::complex<T>{T(70),0};
+    check("momtens upper/lower contract",abs(rescontract-expcontract),10);
+
+}
+
+template <typename T>
+void test_momtens_contraction(std::mt19937& gen) {
+    for (int i = 0; i < 100; ++i) {
+        auto k = wvdw::random_fourvector<T>(gen);
+        auto p = wvdw::random_fourvector<T>(gen);
+        auto kmat = vec2tensor2(k);
+        auto pmat = raise_first(raise_second(vec2tensor2(p)));
+        auto exp = wvdw::complex<T>{T(2)*k*p,T(0)};
+        auto res = contract(kmat,pmat);
+        check("momtens contraction", abs(exp - res),10);
+    }
 }
 
 int main() {
@@ -579,6 +596,9 @@ int main() {
 
     test_momtens<float>();
     test_momtens<double>();
+
+    test_momtens_contraction <float>(gen);
+    test_momtens_contraction <double>(gen);
 
     // summarize unit tests
     std::cout << failures << " failures\n";
