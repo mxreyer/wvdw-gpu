@@ -1,0 +1,51 @@
+// include/wvdw/tensor2.hpp
+#pragma once
+
+#include <wvdw/spinor.hpp>
+
+namespace wvdw{
+
+// spinor with index of type I
+template <typename T, index I, index J>
+struct tensor2 {
+    complex<T> oneone;
+    complex<T> twoone;
+    complex<T> onetwo;
+    complex<T> twotwo;
+};
+
+// dot both indices
+template <typename T, index I, index J>
+WVDW_HD tensor2<T, dot_ind(I), dot_ind(J)> conj(tensor2<T,I,J> k) {
+    return {conj(k.oneone), conj(k.twoone), conj(k.onetwo), conj(k.twotwo)};
+}
+
+// raise first index
+template <typename T, index I, index J>
+WVDW_HD tensor2<T, raise_ind(I), J> raise_first(tensor2<T,I,J> k) {
+    static_assert(I == index::l || I == index::ld, "raise_first needs a lower index");
+    return {k.twoone, -k.oneone, k.twotwo, -k.onetwo};
+}
+
+// raise second index
+template <typename T, index I, index J>
+WVDW_HD tensor2<T, I, raise_ind(J)> raise_second(tensor2<T,I,J> k) {
+    static_assert(J == index::l || J == index::ld, "raise_second needs a lower index");
+    return {k.onetwo, k.twotwo, -k.oneone, -k.twoone};
+}
+
+// lower first index
+template <typename T, index I, index J>
+WVDW_HD tensor2<T, lower_ind(I), J> lower_first(tensor2<T,I,J> k) {
+    static_assert(I == index::u || I == index::ud, "lower_first needs a upper index");
+    return {-k.twoone, k.oneone, -k.twotwo, k.onetwo};
+}
+
+// lower second index
+template <typename T, index I, index J>
+WVDW_HD tensor2<T, I, lower_ind(J)> lower_second(tensor2<T,I,J> k) {
+    static_assert(J == index::u || J == index::ud, "lower_second needs an upper index");
+    return {-k.onetwo, -k.twotwo, k.oneone, k.twoone};
+}
+
+} // namespace wvdw

@@ -2,6 +2,7 @@
 #pragma once
 
 #include <wvdw/config.hpp>
+#include <wvdw/tensor2.hpp>
 #include <cmath>
 
 namespace wvdw{
@@ -57,6 +58,16 @@ template <typename T>
 WVDW_HD T mass(fourvector<T> v) {
     using std::sqrt;
     return sqrt(mass2(v));
+}
+
+// build wvdw tensor
+template <typename T>
+WVDW_HD tensor2<T,index::ld,index::l> vec2tensor2(fourvector<T> v) {
+    complex<T> oneone{v.zero+v.three,T(0)};
+    complex<T> twoone{v.one,-v.two};
+    complex<T> onetwo{v.one,v.two};
+    complex<T> twotwo{v.zero-v.three,T(0)};
+    return{oneone,twoone,onetwo,twotwo};
 }
 
 } // namespace wvdw

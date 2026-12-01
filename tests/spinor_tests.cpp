@@ -10,6 +10,7 @@ int failures(0);
 
 namespace wvdw {
 
+// print complex
 template <typename T>
 std::ostream& operator<<(std::ostream& os, const complex<T>& a) {
     if (a.im>=0) {
@@ -20,18 +21,28 @@ std::ostream& operator<<(std::ostream& os, const complex<T>& a) {
     return os;
 }
 
+// print spinor
 template <typename T, index I>
 std::ostream& operator<<(std::ostream& os, const spinor<T,I>& phi) {
     os << "(" << phi.one << ", " << phi.two << ")";
     return os;
 }
 
+// print tensor2
+template <typename T, index I, index J>
+std::ostream& operator<<(std::ostream& os, const tensor2<T,I,J>& k) {
+    os << "(" << k.oneone << ", " << k.twoone << "," << k.onetwo << ", " << k.twotwo << ")";
+    return os;
+}
+
+// print fourvector
 template <typename T>
 std::ostream& operator<<(std::ostream& os, const fourvector<T>& v) {
     os << "(" << v.zero << ", " << v.one << ", " << v.two << ", " << v.three << ")";
     return os;
 }
 
+// generate random real
 template <typename T>
 T random_real(std::mt19937& gen) {
     std::uniform_real_distribution<T> dist(T(-1),T(1));
@@ -39,6 +50,7 @@ T random_real(std::mt19937& gen) {
     return x;
 }
 
+// generate random complex
 template <typename T>
 complex<T> random_complex(std::mt19937& gen) {
     std::uniform_real_distribution<T> dist(T(-1),T(1));
@@ -47,6 +59,7 @@ complex<T> random_complex(std::mt19937& gen) {
     return {re, im};
 }
 
+// generate random spinor
 template <typename T, index I>
 spinor<T,I> random_spinor(std::mt19937& gen) {
     auto a = wvdw::random_complex<T>(gen);
@@ -54,6 +67,17 @@ spinor<T,I> random_spinor(std::mt19937& gen) {
     return {a, b};
 }
 
+// generate random tensor2
+template <typename T, index I, index J>
+tensor2<T,I,J> random_tensor2(std::mt19937& gen) {
+    auto a = wvdw::random_complex<T>(gen);
+    auto b = wvdw::random_complex<T>(gen);
+    auto c = wvdw::random_complex<T>(gen);
+    auto d = wvdw::random_complex<T>(gen);
+    return {a, b, c, d};
+}
+
+// generate random fourvector 
 template <typename T>
 fourvector<T> random_fourvector(std::mt19937& gen) {
     std::uniform_real_distribution<T> dist(T(-1),T(1));
@@ -240,6 +264,87 @@ void test_lowerraise(std::mt19937& gen) {
     }
 }
 
+// tensor2
+
+template <typename T, wvdw::index I, wvdw::index J>
+void test_dotdot(std::mt19937& gen) {
+    for (int i = 0; i < 100; ++i) {
+        auto k = wvdw::random_tensor2<T,I,J>(gen);
+        auto res = conj(conj(k));
+        check("ldotdot oneone",abs(res.oneone-k.oneone),10);
+        check("ldotdot twoone",abs(res.twoone-k.twoone),10);
+        check("ldotdot onetwo",abs(res.onetwo-k.onetwo),10);
+        check("ldotdot twotwo",abs(res.twotwo-k.twotwo),10);
+    }
+}
+
+template <typename T, wvdw::index I, wvdw::index J>
+void test_lowerraise_first(std::mt19937& gen) {
+    static_assert(I == wvdw::index::l || I == wvdw::index::ld, "test_lowerraise_first needs a lower index");
+    for (int i = 0; i < 100; ++i) {
+        auto k = wvdw::random_tensor2<T,I,J>(gen);
+        auto res = lower_first(raise_first(k));
+        check("lowerraise first oneone",abs(res.oneone-k.oneone),10);
+        check("lowerraise first twoone",abs(res.twoone-k.twoone),10);
+        check("lowerraise first onetwo",abs(res.onetwo-k.onetwo),10);
+        check("lowerraise first twotwo",abs(res.twotwo-k.twotwo),10);
+    }
+}
+
+template <typename T, wvdw::index I, wvdw::index J>
+void test_raiselower_first(std::mt19937& gen) {
+    static_assert(I == wvdw::index::u || I == wvdw::index::ud, "test_raiselower_first needs an upper index");
+    for (int i = 0; i < 100; ++i) {
+        auto k = wvdw::random_tensor2<T,I,J>(gen);
+        auto res = raise_first(lower_first(k));
+        check("raiselower first oneone",abs(res.oneone-k.oneone),10);
+        check("raiselower first twoone",abs(res.twoone-k.twoone),10);
+        check("raiselower first onetwo",abs(res.onetwo-k.onetwo),10);
+        check("raiselower first twotwo",abs(res.twotwo-k.twotwo),10);
+    }
+}
+
+template <typename T, wvdw::index I, wvdw::index J>
+void test_lowerraise_second(std::mt19937& gen) {
+    static_assert(J == wvdw::index::l || J == wvdw::index::ld, "test_lowerraise_second needs a lower index");
+    for (int i = 0; i < 100; ++i) {
+        auto k = wvdw::random_tensor2<T,I,J>(gen);
+        auto res = lower_second(raise_second(k));
+        check("lowerraise second oneone",abs(res.oneone-k.oneone),10);
+        check("lowerraise second twoone",abs(res.twoone-k.twoone),10);
+        check("lowerraise second onetwo",abs(res.onetwo-k.onetwo),10);
+        check("lowerraise second twotwo",abs(res.twotwo-k.twotwo),10);
+    }
+}
+
+template <typename T, wvdw::index I, wvdw::index J>
+void test_raiselower_second(std::mt19937& gen) {
+    static_assert(J == wvdw::index::u || J == wvdw::index::ud, "test_raiselower_second needs an upper index");
+    for (int i = 0; i < 100; ++i) {
+        auto k = wvdw::random_tensor2<T,I,J>(gen);
+        auto res = raise_second(lower_second(k));
+        check("raiselower second oneone",abs(res.oneone-k.oneone),10);
+        check("raiselower second twoone",abs(res.twoone-k.twoone),10);
+        check("raiselower second onetwo",abs(res.onetwo-k.onetwo),10);
+        check("raiselower second twotwo",abs(res.twotwo-k.twotwo),10);
+    }
+}
+
+template <typename T, wvdw::index I, wvdw::index J>
+void test_raiselower_all(std::mt19937& gen) {
+    static_assert(
+        (I == wvdw::index::u || I == wvdw::index::ud) && (J == wvdw::index::u || J == wvdw::index::ud),
+        "test_raiselower_all needs upper indices");
+    for (int i = 0; i < 100; ++i) {
+        auto k = wvdw::random_tensor2<T,I,J>(gen);
+        auto res = raise_second(raise_first(lower_second(lower_first(k))));
+        check("raiselower second oneone",abs(res.oneone-k.oneone),10);
+        check("raiselower second twoone",abs(res.twoone-k.twoone),10);
+        check("raiselower second onetwo",abs(res.onetwo-k.onetwo),10);
+        check("raiselower second twotwo",abs(res.twotwo-k.twotwo),10);
+    }
+}
+
 // fourvector
 
 template <typename T>
@@ -320,12 +425,34 @@ void test_mass(std::mt19937& gen) {
     }
 }
 
+template <typename T>
+void test_momtens() {
+    auto v = wvdw::fourvector<T>{T(7),T(1),T(2),T(3)};
+    auto reslow = vec2tensor2(v);
+    auto explow = wvdw::tensor2<T,wvdw::index::ld,wvdw::index::l>{
+        {T(10),T(0)},{T(1),-T(2)},{T(1),T(2)},{T(4),T(0)}
+    };
+    check("momtens lower oneone",abs(reslow.oneone-explow.oneone),10);
+    check("momtens lower twoone",abs(reslow.twoone-explow.twoone),10);
+    check("momtens lower onetwo",abs(reslow.onetwo-explow.onetwo),10);
+    check("momtens lower twotwo",abs(reslow.twotwo-explow.twotwo),10);
+    auto resup = raise_second(raise_first(reslow));
+    auto expup = wvdw::tensor2<T,wvdw::index::ud,wvdw::index::u>{
+        {T(4),T(0)},{-T(1),-T(2)},{-T(1),T(2)},{T(10),T(0)}
+    };
+    check("momtens upper oneone",abs(resup.oneone-expup.oneone),10);
+    check("momtens upper twoone",abs(resup.twoone-expup.twoone),10);
+    check("momtens upper onetwo",abs(resup.onetwo-expup.onetwo),10);
+    check("momtens upper twotwo",abs(resup.twotwo-expup.twotwo),10);
+}
+
 int main() {
 
     // seed rng for unit tests
     std::mt19937 gen(12345);
 
     // complex
+
     test_complex_commutes<float>(gen);
     test_complex_commutes<double>(gen);
 
@@ -351,6 +478,7 @@ int main() {
     test_unary_minus<double>(gen);
     
     // spinor
+
     test_spinorprod_sign<float,wvdw::index::l>();
     test_spinorprod_sign<double,wvdw::index::l>();
     test_spinorprod_sign<double,wvdw::index::ld>();
@@ -396,6 +524,36 @@ int main() {
     test_raiselower<double,wvdw::index::u>(gen);
     test_raiselower<double,wvdw::index::ud>(gen);
 
+    // tensor2
+
+    test_dotdot<float,wvdw::index::l,wvdw::index::l>(gen);
+    test_dotdot<double,wvdw::index::l,wvdw::index::l>(gen);
+    test_dotdot<double,wvdw::index::ld,wvdw::index::ud>(gen);
+    test_dotdot<double,wvdw::index::u,wvdw::index::ld>(gen);
+    test_dotdot<double,wvdw::index::ud,wvdw::index::u>(gen);
+
+    test_lowerraise_first<float,wvdw::index::l,wvdw::index::u>(gen);
+    test_lowerraise_first<double,wvdw::index::l,wvdw::index::u>(gen);
+    test_lowerraise_first<double,wvdw::index::ld,wvdw::index::u>(gen);
+    
+    test_raiselower_first<float,wvdw::index::u,wvdw::index::u>(gen);
+    test_raiselower_first<double,wvdw::index::u,wvdw::index::u>(gen);
+    test_raiselower_first<double,wvdw::index::ud,wvdw::index::u>(gen);
+
+    test_lowerraise_second<float,wvdw::index::l,wvdw::index::l>(gen);
+    test_lowerraise_second<double,wvdw::index::l,wvdw::index::l>(gen);
+    test_lowerraise_second<double,wvdw::index::l,wvdw::index::ld>(gen);
+    
+    test_raiselower_second<float,wvdw::index::l,wvdw::index::u>(gen);
+    test_raiselower_second<double,wvdw::index::l,wvdw::index::u>(gen);
+    test_raiselower_second<double,wvdw::index::l,wvdw::index::ud>(gen);
+    
+    test_raiselower_all<float,wvdw::index::u,wvdw::index::u>(gen);
+    test_raiselower_all<double,wvdw::index::u,wvdw::index::u>(gen);
+    test_raiselower_all<double,wvdw::index::ud,wvdw::index::ud>(gen);
+    test_raiselower_all<double,wvdw::index::u,wvdw::index::ud>(gen);
+    test_raiselower_all<double,wvdw::index::ud,wvdw::index::u>(gen);
+
     // fourvector
 
     test_unit_products<float>();
@@ -418,6 +576,9 @@ int main() {
 
     test_mass<float>(gen);
     test_mass<double>(gen);
+
+    test_momtens<float>();
+    test_momtens<double>();
 
     // summarize unit tests
     std::cout << failures << " failures\n";
