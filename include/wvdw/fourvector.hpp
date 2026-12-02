@@ -33,7 +33,6 @@ struct eigenkappas {
     spinor<T,index::l> kap2;
 };
 
-
 // multiplication with scalar
 template <typename T>
 WVDW_HD fourvector<T> operator*(T a, fourvector<T> v) {
