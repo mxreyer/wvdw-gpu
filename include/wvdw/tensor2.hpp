@@ -2,10 +2,12 @@
 #pragma once
 
 #include <wvdw/index.hpp>
+#include <wvdw/complex.hpp>
+#include <wvdw/spinor.hpp>
 
 namespace wvdw{
 
-// spinor with index of type I
+// tensor with indices of type I and J
 template <typename T, index I, index J>
 struct tensor2 {
     complex<T> oneone;
@@ -13,6 +15,21 @@ struct tensor2 {
     complex<T> onetwo;
     complex<T> twotwo;
 };
+
+// eigensystem of a hermitian tensor2
+template <typename T>
+struct eigensystem {
+    T lbd1;
+    T lbd2;
+    spinor<T,index::l> n1;
+    spinor<T,index::l> n2;
+};
+
+// sum of tensors
+template <typename T, index I, index J>
+WVDW_HD tensor2<T,I,J> operator+(tensor2<T,I,J> k, tensor2<T,I,J> p) {
+    return {k.oneone+p.oneone, k.twoone+p.twoone, k.onetwo+p.onetwo, k.twotwo+p.twotwo};
+}
 
 // tensor product with complex
 template <typename T, index I, index J>
@@ -84,6 +101,12 @@ WVDW_HD tensor2<T,J,N> contract_first(tensor2<T,I,J> k, tensor2<T,M,N> p) {
     auto twoone = k.onetwo*p.oneone + k.twotwo*p.twoone;
     auto twotwo = k.onetwo*p.onetwo + k.twotwo*p.twotwo;
     return {oneone, twoone, onetwo, twotwo};
+}
+
+// outer spinor product
+template <typename T, index I, index J>
+WVDW_HD tensor2<T,I,J> outer(spinor<T,I> phi, spinor<T,J> psi) {
+    return {phi.one*psi.one, phi.two*psi.one, phi.one*psi.two , phi.two*psi.two};
 }
 
 } // namespace wvdw

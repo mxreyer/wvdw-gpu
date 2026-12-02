@@ -504,6 +504,78 @@ void test_momtens_contract_first_random(std::mt19937& gen) {
     }
 }
 
+template <typename T>
+void test_momtens_eigensystem(std::mt19937& gen) {
+    for (int i = 0; i < 100; ++i) {
+        using std::sqrt;
+        using std::abs;
+        T eps = std::numeric_limits<T>::epsilon();
+        auto m = abs(wvdw::random_real<T>(gen));
+        auto k = wvdw::random_fourvector<T>(gen);
+        switch (i) {
+            case 0:
+                k = wvdw::fourvector<T>{T(0),T(0),T(0),T(1)};
+                break;
+            case 1:
+                k = wvdw::fourvector<T>{T(0),T(0),T(0),-T(1)};
+                break;
+            case 2:
+                m = T(0);
+                k = wvdw::fourvector<T>{T(0),T(0),T(0),T(1)};
+                break;
+            case 3:
+                m = T(0);
+                k = wvdw::fourvector<T>{T(0),T(0),T(0),-T(1)};
+                break;
+            case 4:
+                k = wvdw::fourvector<T>{T(0),T(0),T(0),T(0)};
+                break;
+            case 5:
+                m = T(0);
+                k = wvdw::fourvector<T>{T(0),T(0),T(0),T(0)};
+                break;
+            case 6:
+                m = T(0);
+                break;
+            case 7:
+                k = wvdw::fourvector<T>{T(0),eps*T(1),T(0),T(1)};
+                break;
+            case 8:
+                k = wvdw::fourvector<T>{T(0),eps*T(10),T(0),T(1)};
+                break;
+            case 9:
+                k = wvdw::fourvector<T>{T(0),eps*T(100),T(0),T(1)};
+                break;
+            case 10:
+                k = wvdw::fourvector<T>{T(0),eps*T(1000),T(0),T(1)};
+                break;
+            case 11:
+                k = wvdw::fourvector<T>{T(0),eps*T(1),T(0),-T(1)};
+                break;
+            case 12:
+                k = wvdw::fourvector<T>{T(0),eps*T(10),T(0),-T(1)};
+                break;
+            case 13:
+                k = wvdw::fourvector<T>{T(0),eps*T(100),T(0),-T(1)};
+                break;
+            case 14:
+                k = wvdw::fourvector<T>{T(0),eps*T(1000),T(0),-T(1)};
+                break;
+        }
+        k.zero=sqrt(spatnorm2(k)+m*m);
+        auto kmat = vec2tensor2(k);
+        auto keig = vec2eigen(k,m);
+        auto res = keig.lbd1*outer(conj(keig.n1),keig.n1) + keig.lbd2*outer(conj(keig.n2),keig.n2);
+        // check decomposition of tensor
+        check("momtens eigensystem oneone",abs(res.oneone-kmat.oneone),10);
+        check("momtens eigensystem twoone",abs(res.twoone-kmat.twoone),10);
+        check("momtens eigensystem onetwo",abs(res.onetwo-kmat.onetwo),10);
+        check("momtens eigensystem twotwo",abs(res.twotwo-kmat.twotwo),10);
+        // n1 n2 checks
+        check("momtens eigensystem n2*n1",abs(keig.n2*keig.n1-wvdw::complex<T>{T(1),T(0)}),10);
+    }
+}
+
 int main() {
 
     // seed rng for unit tests
@@ -638,14 +710,17 @@ int main() {
     test_momtens<float>();
     test_momtens<double>();
 
-    test_momtens_contract <float>(gen);
-    test_momtens_contract <double>(gen);
+    test_momtens_contract<float>(gen);
+    test_momtens_contract<double>(gen);
 
-    test_momtens_contract_first <float>();
-    test_momtens_contract_first <double>();
+    test_momtens_contract_first<float>();
+    test_momtens_contract_first<double>();
     
-    test_momtens_contract_first_random <float>(gen);
-    test_momtens_contract_first_random <double>(gen);
+    test_momtens_contract_first_random<float>(gen);
+    test_momtens_contract_first_random<double>(gen);
+
+    test_momtens_eigensystem<float>(gen);
+    test_momtens_eigensystem<double>(gen);
 
     // summarize unit tests
     std::cout << failures << " failures\n";

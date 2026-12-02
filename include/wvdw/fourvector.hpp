@@ -3,6 +3,7 @@
 
 #include <wvdw/config.hpp>
 #include <wvdw/tensor2.hpp>
+#include <limits>
 #include <cmath>
 
 namespace wvdw{
@@ -68,6 +69,51 @@ WVDW_HD tensor2<T,index::ld,index::l> vec2tensor2(fourvector<T> v) {
     complex<T> onetwo{v.one,v.two};
     complex<T> twotwo{v.zero-v.three,T(0)};
     return{oneone,twoone,onetwo,twotwo};
+}
+
+// build eigensystem of wvdw tensor
+template <typename T>
+WVDW_HD eigensystem<T> vec2eigen(fourvector<T> k, T m) {
+    using std::sqrt;
+    using std::hypot;
+    T eps(std::numeric_limits<T>::epsilon());
+    // particle at rest
+    auto kabs = spatnorm(k);
+    if (kabs <= eps * m) {
+        auto n1 = spinor<T,index::l>{{T(1),T(0)},{T(0),T(0)}};
+        auto n2 = spinor<T,index::l>{{T(0),T(0)},{-T(1),T(0)}};
+        return{m,m,n1,n2};
+    }
+    // if kT is small, set e^iphi -> 1
+    complex<T> e_iphi({T(1),T(0)});
+    auto kT = hypot(k.one, k.two); 
+    if (kT > eps * kabs) {
+        e_iphi = complex<T>{k.one/kT,k.two/kT};
+    }
+    // if k3~|k|, 1-costh = (|k| - k3)/|k| subtracts two ~equal numbers -> rewrite when k>=0
+    T omcosth(0);
+    if (k.three >= T(0)) {
+        omcosth = (kT*kT)/kabs/(kabs + k.three);
+    } else {
+        omcosth = (kabs - k.three)/kabs;
+    }
+    // if -k3~|k|, 1+costh = (|k| + k3)/|k| subtracts two ~equal numbers -> rewrite when k<0 
+    T opcosth(0);
+    if (k.three < T(0)) {
+        opcosth = (kT*kT)/kabs/(kabs - k.three);
+    } else {
+        opcosth = (kabs + k.three)/kabs;
+    }
+    // compute n1, n2
+    auto costhhalf = complex<T>{sqrt(opcosth/T(2)),T(0)};
+    auto sinthhalf = complex<T>{sqrt(omcosth/T(2)),T(0)};  
+    auto n1 = spinor<T,index::l>{conj(e_iphi)*costhhalf,sinthhalf};
+    auto n2 = spinor<T,index::l>{sinthhalf,-e_iphi*costhhalf};
+    // compute lbd1, lbd2
+    T lbd1 = k.zero + kabs;
+    T lbd2 = (m*m)/(k.zero + kabs);
+    //return the eigensystem
+    return{lbd1,lbd2,n1,n2};
 }
 
 } // namespace wvdw
