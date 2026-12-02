@@ -6,7 +6,7 @@
 #include <random>
 # include <array>
 #include <wvdw/spinor.hpp>
-#include <wvdw/fourvector.hpp>
+#include <wvdw/momentum.hpp>
 #include <wvdw/wavefunctions.hpp>
 
 int failures(0);
@@ -38,10 +38,10 @@ std::ostream& operator<<(std::ostream& os, const tensor2<T,I,J>& k) {
     return os;
 }
 
-// print fourvector
+// print momentum
 template <typename T>
-std::ostream& operator<<(std::ostream& os, const fourvector<T>& v) {
-    os << "(" << v.zero << ", " << v.one << ", " << v.two << ", " << v.three << ")";
+std::ostream& operator<<(std::ostream& os, const momentum<T>& k) {
+    os << "(" << k.zero << ", " << k.one << ", " << k.two << ", " << k.three << ")";
     return os;
 }
 
@@ -80,9 +80,9 @@ tensor2<T,I,J> random_tensor2(std::mt19937& gen) {
     return {a, b, c, d};
 }
 
-// generate random fourvector 
+// generate random momentum 
 template <typename T>
-fourvector<T> random_fourvector(std::mt19937& gen) {
+momentum<T> random_momentum(std::mt19937& gen) {
     std::uniform_real_distribution<T> dist_0(T(0),T(1));
     T zero = dist_0(gen);
     std::uniform_real_distribution<T> dist_spat(T(-1),T(1));
@@ -349,14 +349,14 @@ void test_raiselower_all(std::mt19937& gen) {
     }
 }
 
-// fourvector
+// momentum
 
 template <typename T>
 void test_unit_products() {
-    auto e0 = wvdw::fourvector<T>{T(1),T(0),T(0),T(0)};
-    auto e1 = wvdw::fourvector<T>{T(0),T(1),T(0),T(0)};
-    auto e2 = wvdw::fourvector<T>{T(0),T(0),T(1),T(0)};
-    auto e3 = wvdw::fourvector<T>{T(0),T(0),T(0),T(1)};
+    auto e0 = wvdw::momentum<T>{T(1),T(0),T(0),T(0)};
+    auto e1 = wvdw::momentum<T>{T(0),T(1),T(0),T(0)};
+    auto e2 = wvdw::momentum<T>{T(0),T(0),T(1),T(0)};
+    auto e3 = wvdw::momentum<T>{T(0),T(0),T(0),T(1)};
     check("unit product e0e0", abs(e0*e0-1),10);
     check("unit product e1e1", abs(e1*e1+1),10);
     check("unit product e2e2", abs(e2*e2+1),10);
@@ -366,54 +366,54 @@ void test_unit_products() {
 }
 
 template <typename T>
-void test_fourvector_commutes(std::mt19937& gen) {
+void test_momentum_commutes(std::mt19937& gen) {
     for (int i = 0; i < 100; ++i) {
-        auto v = wvdw::random_fourvector<T>(gen);
-        auto w = wvdw::random_fourvector<T>(gen);
-        check("forvector commutes", abs(v*w - w*v),10);
+        auto k = wvdw::random_momentum<T>(gen);
+        auto p = wvdw::random_momentum<T>(gen);
+        check("momentum commutes", abs(k*p - p*k),10);
     }
 }
 
 template <typename T>
-void test_fourvector_associative(std::mt19937& gen) {
+void test_momentum_associative(std::mt19937& gen) {
     for (int i = 0; i < 100; ++i) {
         auto a = wvdw::random_real<T>(gen);
-        auto v = wvdw::random_fourvector<T>(gen);
-        auto w = wvdw::random_fourvector<T>(gen);
-        check("fourvector associative left 1", abs(a*(v*w) - v*(a*w)),10);
-        check("fourvector associative left 2", abs(a*(v*w) - (a*v)*w),10);
-        check("fourvector associative right 1", abs((v*w)*a - (v*a)*w),10);
-        check("fourvector associative right 2", abs((v*w)*a - v*(w*a)),10);
+        auto k = wvdw::random_momentum<T>(gen);
+        auto p = wvdw::random_momentum<T>(gen);
+        check("momentum associative left 1", abs(a*(k*p) - k*(a*p)),10);
+        check("momentum associative left 2", abs(a*(k*p) - (a*k)*p),10);
+        check("momentum associative right 1", abs((k*p)*a - (k*a)*p),10);
+        check("momentum associative right 2", abs((k*p)*a - k*(p*a)),10);
     }
 }
 
 template <typename T>
-void test_fourvector_div(std::mt19937& gen) {
+void test_momentum_div(std::mt19937& gen) {
     for (int i = 0; i < 100; ++i) {
         auto a = wvdw::random_real<T>(gen);
-        auto v = wvdw::random_fourvector<T>(gen);
-        auto res = (a*v)/a;
-        check("fourvector div 0", abs(res.zero-v.zero),10);
-        check("fourvector div 1", abs(res.one-v.one),10);
-        check("fourvector div 2", abs(res.two-v.two),10);
-        check("fourvector div 3", abs(res.three-v.three),10);
+        auto k = wvdw::random_momentum<T>(gen);
+        auto res = (a*k)/a;
+        check("momentum div 0", abs(res.zero-k.zero),10);
+        check("momentum div 1", abs(res.one-k.one),10);
+        check("momentum div 2", abs(res.two-k.two),10);
+        check("momentum div 3", abs(res.three-k.three),10);
     }
 }
 
 template <typename T>
 void test_spatnorm2() {
     using std::sqrt;
-    auto v = wvdw::fourvector<T>{T(1),T(2),T(3),T(4)};
-    check("spatnorm2", abs(spatnorm2(v)-T(29)),10);
+    auto k = wvdw::momentum<T>{T(1),T(2),T(3),T(4)};
+    check("spatnorm2", abs(spatnorm2(k)-T(29)),10);
 }
 
 template <typename T>
 void test_lightlike(std::mt19937& gen) {
     using std::sqrt;
     for (int i = 0; i < 100; ++i) {
-        auto v = wvdw::random_fourvector<T>(gen);
-        v.zero = spatnorm(v) ;
-        check("lightlike", abs(v*v),10);
+        auto k = wvdw::random_momentum<T>(gen);
+        k.zero = spatnorm(k) ;
+        check("lightlike", abs(k*k),10);
     }
 }
 
@@ -423,17 +423,17 @@ void test_mass(std::mt19937& gen) {
     for (int i = 0; i < 100; ++i) {
         auto m = abs(wvdw::random_real<T>(gen));
         m+=0.1; // make sure m2 is not tiny
-        auto v = wvdw::random_fourvector<T>(gen);
-        v.zero = sqrt(m*m + spatnorm2(v)) ;
-        check("mass", abs(mass(v) - m),10);
+        auto k = wvdw::random_momentum<T>(gen);
+        k.zero = sqrt(m*m + spatnorm2(k)) ;
+        check("mass", abs(mass(k) - m),10);
     }
 }
 
 template <typename T>
 void test_momtens() {
-    auto v = wvdw::fourvector<T>{T(7),T(1),T(2),T(3)};
+    auto k = wvdw::momentum<T>{T(7),T(1),T(2),T(3)};
     // lowering indices
-    auto reslow = vec2tensor2(v);
+    auto reslow = vec2tensor2(k);
     auto explow = wvdw::tensor2<T,wvdw::index::ld,wvdw::index::l>{
         {T(10),T(0)},{T(1),-T(2)},{T(1),T(2)},{T(4),T(0)}
     };
@@ -477,8 +477,8 @@ void test_momtens() {
 template <typename T>
 void test_momtens_contract(std::mt19937& gen) {
     for (int i = 0; i < 100; ++i) {
-        auto k = wvdw::random_fourvector<T>(gen);
-        auto p = wvdw::random_fourvector<T>(gen);
+        auto k = wvdw::random_momentum<T>(gen);
+        auto p = wvdw::random_momentum<T>(gen);
         auto kmat = vec2tensor2(k);
         auto pmat = raise_first(raise_second(vec2tensor2(p)));
         auto exp = wvdw::complex<T>{T(2)*k*p,T(0)};
@@ -489,8 +489,8 @@ void test_momtens_contract(std::mt19937& gen) {
 
 template <typename T>
 void test_momtens_contract_first() {
-    auto k = wvdw::fourvector<T>{T(1),T(0),T(0),T(0)};
-    auto p = wvdw::fourvector<T>{T(0),T(0),T(1),T(0)};
+    auto k = wvdw::momentum<T>{T(1),T(0),T(0),T(0)};
+    auto p = wvdw::momentum<T>{T(0),T(0),T(1),T(0)};
     auto kmat = vec2tensor2(k);
     auto pmat = raise_first(raise_second(vec2tensor2(p)));
     auto res = contract_first(kmat,pmat);
@@ -506,7 +506,7 @@ void test_momtens_contract_first() {
 template <typename T>
 void test_momtens_contract_first_random(std::mt19937& gen) {
     for (int i = 0; i < 100; ++i) {
-        auto k = wvdw::random_fourvector<T>(gen);
+        auto k = wvdw::random_momentum<T>(gen);
         auto kmat = vec2tensor2(k);
         auto exp = (k*k) * wvdw::tensor2<T,wvdw::index::l,wvdw::index::u>{{T(1),T(0)},{T(0),T(0)},{T(0),T(0)},{T(1),T(0)}};
         auto res = contract_first(kmat,raise_first(raise_second(kmat)));
@@ -519,8 +519,8 @@ void test_momtens_contract_first_random(std::mt19937& gen) {
 
 template <typename T>
 void test_momtens_contract_second() {
-    auto k = wvdw::fourvector<T>{T(1),T(0),T(0),T(0)};
-    auto p = wvdw::fourvector<T>{T(0),T(0),T(1),T(0)};
+    auto k = wvdw::momentum<T>{T(1),T(0),T(0),T(0)};
+    auto p = wvdw::momentum<T>{T(0),T(0),T(1),T(0)};
     auto kmat = vec2tensor2(k);
     auto pmat = raise_first(raise_second(vec2tensor2(p)));
     auto res = contract_second(kmat,pmat);
@@ -536,7 +536,7 @@ void test_momtens_contract_second() {
 template <typename T>
 void test_momtens_contract_second_random(std::mt19937& gen) {
     for (int i = 0; i < 100; ++i) {
-        auto k = wvdw::random_fourvector<T>(gen);
+        auto k = wvdw::random_momentum<T>(gen);
         auto kmat = vec2tensor2(k);
         auto exp = (k*k) * wvdw::tensor2<T,wvdw::index::ld,wvdw::index::ud>{{T(1),T(0)},{T(0),T(0)},{T(0),T(0)},{T(1),T(0)}};
         auto res = contract_second(kmat,raise_first(raise_second(kmat)));
@@ -548,56 +548,56 @@ void test_momtens_contract_second_random(std::mt19937& gen) {
 }
 
 template <typename T>
-void set_special_test_mom_mass(const int i, wvdw::fourvector<T>& k, T& m){
+void set_special_test_mom_mass(const int i, wvdw::momentum<T>& k, T& m){
     T eps = std::numeric_limits<T>::epsilon();
     switch (i) {
         case 0:
-            k = wvdw::fourvector<T>{T(0),T(0),T(0),T(1)};
+            k = wvdw::momentum<T>{T(0),T(0),T(0),T(1)};
             break;
         case 1:
-            k = wvdw::fourvector<T>{T(0),T(0),T(0),-T(1)};
+            k = wvdw::momentum<T>{T(0),T(0),T(0),-T(1)};
             break;
         case 2:
             m = T(0);
-            k = wvdw::fourvector<T>{T(0),T(0),T(0),T(1)};
+            k = wvdw::momentum<T>{T(0),T(0),T(0),T(1)};
             break;
         case 3:
             m = T(0);
-            k = wvdw::fourvector<T>{T(0),T(0),T(0),-T(1)};
+            k = wvdw::momentum<T>{T(0),T(0),T(0),-T(1)};
             break;
         case 4:
-            k = wvdw::fourvector<T>{T(0),T(0),T(0),T(0)};
+            k = wvdw::momentum<T>{T(0),T(0),T(0),T(0)};
             break;
         case 5:
             m = T(0);
-            k = wvdw::fourvector<T>{T(0),T(0),T(0),T(0)};
+            k = wvdw::momentum<T>{T(0),T(0),T(0),T(0)};
             break;
         case 6:
             m = T(0);
             break;
         case 7:
-            k = wvdw::fourvector<T>{T(0),eps*T(1),T(0),T(1)};
+            k = wvdw::momentum<T>{T(0),eps*T(1),T(0),T(1)};
             break;
         case 8:
-            k = wvdw::fourvector<T>{T(0),eps*T(10),T(0),T(1)};
+            k = wvdw::momentum<T>{T(0),eps*T(10),T(0),T(1)};
             break;
         case 9:
-            k = wvdw::fourvector<T>{T(0),eps*T(100),T(0),T(1)};
+            k = wvdw::momentum<T>{T(0),eps*T(100),T(0),T(1)};
             break;
         case 10:
-            k = wvdw::fourvector<T>{T(0),eps*T(1000),T(0),T(1)};
+            k = wvdw::momentum<T>{T(0),eps*T(1000),T(0),T(1)};
             break;
         case 11:
-            k = wvdw::fourvector<T>{T(0),eps*T(1),T(0),-T(1)};
+            k = wvdw::momentum<T>{T(0),eps*T(1),T(0),-T(1)};
             break;
         case 12:
-            k = wvdw::fourvector<T>{T(0),eps*T(10),T(0),-T(1)};
+            k = wvdw::momentum<T>{T(0),eps*T(10),T(0),-T(1)};
             break;
         case 13:
-            k = wvdw::fourvector<T>{T(0),eps*T(100),T(0),-T(1)};
+            k = wvdw::momentum<T>{T(0),eps*T(100),T(0),-T(1)};
             break;
         case 14:
-            k = wvdw::fourvector<T>{T(0),eps*T(1000),T(0),-T(1)};
+            k = wvdw::momentum<T>{T(0),eps*T(1000),T(0),-T(1)};
             break;
     }
 }
@@ -608,7 +608,7 @@ void test_momtens_eigensystem(std::mt19937& gen) {
     using std::abs;
     for (int i = 0; i < 100; ++i) {
         auto m = abs(wvdw::random_real<T>(gen));
-        auto k = wvdw::random_fourvector<T>(gen);
+        auto k = wvdw::random_momentum<T>(gen);
         set_special_test_mom_mass(i, k, m);
         k.zero=sqrt(spatnorm2(k)+m*m);
         auto kmat = vec2tensor2(k);
@@ -643,7 +643,7 @@ void test_diracspinor_weyl(std::mt19937& gen) {
     using std::sqrt;
     for (int i = 0; i < 100; ++i) {
         auto m = abs(wvdw::random_real<T>(gen));
-        auto k = wvdw::random_fourvector<T>(gen);
+        auto k = wvdw::random_momentum<T>(gen);
         set_special_test_mom_mass(i, k, m);
         k.zero=sqrt(spatnorm2(k)+m*m);
         auto kmat = vec2tensor2(k);
@@ -665,7 +665,7 @@ void test_diracspinor_normalization(std::mt19937& gen) {
     using std::sqrt;
     for (int i = 0; i < 100; ++i) {
         auto m = abs(wvdw::random_real<T>(gen));
-        auto k = wvdw::random_fourvector<T>(gen);
+        auto k = wvdw::random_momentum<T>(gen);
         set_special_test_mom_mass(i, k, m);
         k.zero=sqrt(spatnorm2(k)+m*m);
         std::array<wvdw::diracspinor<T>, 4> dirac_psi = {
@@ -816,19 +816,19 @@ int main() {
     test_raiselower_all<double,wvdw::index::u,wvdw::index::ud>(gen);
     test_raiselower_all<double,wvdw::index::ud,wvdw::index::u>(gen);
 
-    // fourvector
+    // momentum
 
     test_unit_products<float>();
     test_unit_products<double>();
 
-    test_fourvector_commutes<float>(gen);
-    test_fourvector_commutes<double>(gen);
+    test_momentum_commutes<float>(gen);
+    test_momentum_commutes<double>(gen);
 
-    test_fourvector_associative<float>(gen);
-    test_fourvector_associative<double>(gen);
+    test_momentum_associative<float>(gen);
+    test_momentum_associative<double>(gen);
 
-    test_fourvector_div<float>(gen);
-    test_fourvector_div<double>(gen);
+    test_momentum_div<float>(gen);
+    test_momentum_div<double>(gen);
 
     test_spatnorm2<float>();
     test_spatnorm2<double>();

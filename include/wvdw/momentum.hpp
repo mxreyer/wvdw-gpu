@@ -1,4 +1,4 @@
-// include/wvdw/fourvector.hpp
+// include/wvdw/momentum.hpp
 #pragma once
 
 #include <wvdw/config.hpp>
@@ -8,9 +8,9 @@
 
 namespace wvdw{
 
-// contravariant four-vector components v^\mu
+// contravariant momentum components k^\mu
 template <typename T>
-struct fourvector {
+struct momentum {
     T zero;
     T one;
     T two;
@@ -35,61 +35,61 @@ struct eigenkappas {
 
 // multiplication with scalar
 template <typename T>
-WVDW_HD fourvector<T> operator*(T a, fourvector<T> v) {
-    return {a*v.zero, a*v.one, a*v.two, a*v.three};
+WVDW_HD momentum<T> operator*(T a, momentum<T> k) {
+    return {a*k.zero, a*k.one, a*k.two, a*k.three};
 }
 template <typename T>
-WVDW_HD fourvector<T> operator*(fourvector<T> v, T a) {
-    return {v.zero*a, v.one*a, v.two*a, v.three*a};
+WVDW_HD momentum<T> operator*(momentum<T> k, T a) {
+    return {k.zero*a, k.one*a, k.two*a, k.three*a};
 }
 
 // division by scalar
 template <typename T>
-WVDW_HD fourvector<T> operator/(fourvector<T> v, T a) {
-    return {v.zero/a, v.one/a, v.two/a, v.three/a};
+WVDW_HD momentum<T> operator/(momentum<T> k, T a) {
+    return {k.zero/a, k.one/a, k.two/a, k.three/a};
 }
 
 // scalar product
 template <typename T>
-WVDW_HD T operator*(fourvector<T> v, fourvector<T> w) {
-    return {v.zero*w.zero - v.one*w.one - v.two*w.two - v.three*w.three};
+WVDW_HD T operator*(momentum<T> k, momentum<T> p) {
+    return {k.zero*p.zero - k.one*p.one - k.two*p.two - k.three*p.three};
 }
 
 // norm of spatial components
 template <typename T>
-WVDW_HD T spatnorm2(fourvector<T> v) {
-    return v.one*v.one + v.two*v.two + v.three*v.three;
+WVDW_HD T spatnorm2(momentum<T> k) {
+    return k.one*k.one + k.two*k.two + k.three*k.three;
 }
 template <typename T>
-WVDW_HD T spatnorm(fourvector<T> v) {
+WVDW_HD T spatnorm(momentum<T> k) {
     using std::sqrt;
-    return sqrt(spatnorm2(v));
+    return sqrt(spatnorm2(k));
 }
 
 // invariant mass
 template <typename T>
-WVDW_HD T mass2(fourvector<T> v) {
-    return v*v;
+WVDW_HD T mass2(momentum<T> k) {
+    return k*k;
 }
 template <typename T>
-WVDW_HD T mass(fourvector<T> v) {
+WVDW_HD T mass(momentum<T> k) {
     using std::sqrt;
-    return sqrt(mass2(v));
+    return sqrt(mass2(k));
 }
 
 // build wvdw tensor
 template <typename T>
-WVDW_HD tensor2<T,index::ld,index::l> vec2tensor2(fourvector<T> v) {
-    complex<T> oneone{v.zero+v.three,T(0)};
-    complex<T> twoone{v.one,-v.two};
-    complex<T> onetwo{v.one,v.two};
-    complex<T> twotwo{v.zero-v.three,T(0)};
+WVDW_HD tensor2<T,index::ld,index::l> vec2tensor2(momentum<T> k) {
+    complex<T> oneone{k.zero+k.three,T(0)};
+    complex<T> twoone{k.one,-k.two};
+    complex<T> onetwo{k.one,k.two};
+    complex<T> twotwo{k.zero-k.three,T(0)};
     return{oneone,twoone,onetwo,twotwo};
 }
 
 // build eigensystem of wvdw tensor
 template <typename T>
-WVDW_HD eigensystem<T> vec2eigen(fourvector<T> k, T m) {
+WVDW_HD eigensystem<T> vec2eigen(momentum<T> k, T m) {
     using std::sqrt;
     using std::hypot;
     T eps(std::numeric_limits<T>::epsilon());
@@ -134,7 +134,7 @@ WVDW_HD eigensystem<T> vec2eigen(fourvector<T> k, T m) {
 
 // build eigensystem of wvdw tensor, normalized kappa version
 template <typename T>
-WVDW_HD eigenkappas<T> vec2eigenkap(fourvector<T> k, T m) {
+WVDW_HD eigenkappas<T> vec2eigenkap(momentum<T> k, T m) {
     using std::sqrt;
     auto keig = vec2eigen(k,m);
     auto kap1 = sqrt(keig.lbd1)*keig.n1;

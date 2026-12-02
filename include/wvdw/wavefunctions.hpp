@@ -3,7 +3,7 @@
 
 #include <wvdw/config.hpp>
 #include <wvdw/spinor.hpp>
-#include <wvdw/fourvector.hpp>
+#include <wvdw/momentum.hpp>
 #include <cmath>
 
 namespace wvdw{
@@ -40,7 +40,7 @@ struct diracspinorbar {
 
 // calculate dirac spinor
 template <typename T, diracsign S, diracindex I>
-WVDW_HD diracspinor<T> get_diracspinor(fourvector<T> k, T m) {
+WVDW_HD diracspinor<T> get_diracspinor(momentum<T> k, T m) {
     auto kappas = vec2eigenkap(k, m);
     if constexpr (I == diracindex::one) {
         return {kappas.kap1,-T(to_int(S))*conj(raise(kappas.kap2))};
@@ -51,7 +51,7 @@ WVDW_HD diracspinor<T> get_diracspinor(fourvector<T> k, T m) {
 
 // calculate barred dirac spinor
 template <typename T, diracsign S, diracindex I>
-WVDW_HD diracspinorbar<T> get_diracspinorbar(fourvector<T> k, T m) {
+WVDW_HD diracspinorbar<T> get_diracspinorbar(momentum<T> k, T m) {
     auto kappas = vec2eigenkap(k, m);
     if constexpr (I == diracindex::one) {
         return {-T(to_int(S))*raise(kappas.kap2),conj(kappas.kap1)};
