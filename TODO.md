@@ -9,9 +9,9 @@ Equation numbers refer to S. Dittmaier, hep-ph/9805445 (Phys. Rev. D 59 (1998) 0
 - [x] host/device qualifier macro (expands to nothing without `__CUDACC__`/`__HIPCC__`)
 - [x] `spinor.hpp`: 2-component spinor; ε (2.2); raise/lower (2.3); ⟨φψ⟩ and ⟨φψ⟩* (2.4)
 - [x] `momentum.hpp`: 4-vector; Minkowski product; K_ȦB (2.9) and K^ȦB (2.10)
-- [ ] `momentum.hpp`: k → (λ₁, λ₂, n₁, n₂, κ₁, κ₂) (2.15), (2.17); massless k_A (2.20)
-  - [ ] λ₂ as m²/(k⁰+|k|), not k⁰−|k|
-  - [ ] n₁, n₂ without trig; k_T = 0 handled (φ = 0); stable √(|k|±k³)
+- [x] `momentum.hpp`: k → (λ₁, λ₂, n₁, n₂, κ₁, κ₂) (2.15), (2.17); massless k_A (2.20)
+  - [x] λ₂ as m²/(k⁰+|k|), not k⁰−|k|
+  - [x] n₁, n₂ without trig; k_T = 0 handled (φ = 0); stable √(|k|±k³)
 - [ ] `wavefunctions.hpp`: Dirac spinors Ψ^(±)_{k,i} (3.5), Ψ̄^(±)_{k,i} (3.6), massless (3.9)
 - [ ] `wavefunctions.hpp`: photon ε_±, ε*_± for a given gauge spinor (3.20)
 
@@ -20,9 +20,9 @@ Equation numbers refer to S. Dittmaier, hep-ph/9805445 (Phys. Rev. D 59 (1998) 0
 - [x] Schouten identity (2.7)
 - [x] K_ȦB P^ȦB = 2k·p (2.13)
 - [x] K_ȦB K^ȦC = k² δ_B^C (2.14)
-- [ ] K_ȦB = Σᵢ κ_{i,Ȧ} κ_{i,B} (2.17); massless K_ȦB = k_Ȧ k_B (2.20)
-- [ ] ⟨nᵢnᵢ⟩ = 0, ⟨n₂n₁⟩ = 1 (2.18)
-- [ ] ⟨κ₂κ₁⟩ = √k² = m (2.19)
+- [x] K_ȦB = Σᵢ κ_{i,Ȧ} κ_{i,B} (2.17); massless K_ȦB = k_Ȧ k_B (2.20)
+- [x] ⟨n₂n₁⟩ = 1 (2.18)
+- [x] ⟨κ₂κ₁⟩ = √k² = m (2.19)
 - [ ] Weyl equations (3.4) for all four Ψ^(±)_{k,i}
 - [ ] normalisation Ψ†Ψ = 2k⁰δ, Ψ̄Ψ = ±2mδ (3.7)
 - [ ] ⟨φψ⟩ = m_f for the outgoing-fermion spinor pairs of (4.8)/(5.3), both helicities

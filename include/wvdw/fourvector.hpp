@@ -17,6 +17,23 @@ struct fourvector {
     T three;
 };
 
+// eigensystem of a momentum spinor matrix
+template <typename T>
+struct eigensystem {
+    T lbd1;
+    T lbd2;
+    spinor<T,index::l> n1;
+    spinor<T,index::l> n2;
+};
+
+// decomposition of momentum spinor into kappas
+template <typename T>
+struct eigenkappas {
+    spinor<T,index::l> kap1;
+    spinor<T,index::l> kap2;
+};
+
+
 // multiplication with scalar
 template <typename T>
 WVDW_HD fourvector<T> operator*(T a, fourvector<T> v) {
@@ -114,6 +131,16 @@ WVDW_HD eigensystem<T> vec2eigen(fourvector<T> k, T m) {
     T lbd2 = (m*m)/(k.zero + kabs);
     //return the eigensystem
     return{lbd1,lbd2,n1,n2};
+}
+
+// build eigensystem of wvdw tensor, normalized kappa version
+template <typename T>
+WVDW_HD eigenkappas<T> vec2eigenkap(fourvector<T> k, T m) {
+    using std::sqrt;
+    auto keig = vec2eigen(k,m);
+    auto kap1 = sqrt(keig.lbd1)*keig.n1;
+    auto kap2 = sqrt(keig.lbd2)*keig.n2;
+    return{kap1,kap2};
 }
 
 } // namespace wvdw

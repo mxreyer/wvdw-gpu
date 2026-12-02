@@ -16,15 +16,6 @@ struct tensor2 {
     complex<T> twotwo;
 };
 
-// eigensystem of a hermitian tensor2
-template <typename T>
-struct eigensystem {
-    T lbd1;
-    T lbd2;
-    spinor<T,index::l> n1;
-    spinor<T,index::l> n2;
-};
-
 // sum of tensors
 template <typename T, index I, index J>
 WVDW_HD tensor2<T,I,J> operator+(tensor2<T,I,J> k, tensor2<T,I,J> p) {

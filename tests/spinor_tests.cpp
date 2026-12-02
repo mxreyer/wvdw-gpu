@@ -1,6 +1,7 @@
 // spinor_tests.cpp
 
 #include <iostream>
+#include <string>
 #include <limits>
 #include <random>
 #include <wvdw/spinor.hpp>
@@ -80,11 +81,12 @@ tensor2<T,I,J> random_tensor2(std::mt19937& gen) {
 // generate random fourvector 
 template <typename T>
 fourvector<T> random_fourvector(std::mt19937& gen) {
-    std::uniform_real_distribution<T> dist(T(-1),T(1));
-    T zero = dist(gen);
-    T one = dist(gen);
-    T two = dist(gen);
-    T three = dist(gen);
+    std::uniform_real_distribution<T> dist_0(T(0),T(1));
+    T zero = dist_0(gen);
+    std::uniform_real_distribution<T> dist_spat(T(-1),T(1));
+    T one = dist_spat(gen);
+    T two = dist_spat(gen);
+    T three = dist_spat(gen);
     return {zero, one, two, three};
 }
 
@@ -93,7 +95,7 @@ fourvector<T> random_fourvector(std::mt19937& gen) {
 // complex tests
 
 template <typename T>
-void check(const char* name, T error, int factor) {
+void check(const std::string& name, T error, int factor) {
     T tol = factor * std::numeric_limits<T>::epsilon();
     if (!(error <= tol)) { // in contrast to error>tol, this makes NaN fail
         std::cout << "FAIL " << name << " error=" << error << "\n";
@@ -566,13 +568,24 @@ void test_momtens_eigensystem(std::mt19937& gen) {
         auto kmat = vec2tensor2(k);
         auto keig = vec2eigen(k,m);
         auto res = keig.lbd1*outer(conj(keig.n1),keig.n1) + keig.lbd2*outer(conj(keig.n2),keig.n2);
-        // check decomposition of tensor
-        check("momtens eigensystem oneone",abs(res.oneone-kmat.oneone),10);
-        check("momtens eigensystem twoone",abs(res.twoone-kmat.twoone),10);
-        check("momtens eigensystem onetwo",abs(res.onetwo-kmat.onetwo),10);
-        check("momtens eigensystem twotwo",abs(res.twotwo-kmat.twotwo),10);
+        auto keigkap = vec2eigenkap(k,m);
+        auto reskap = outer(conj(keigkap.kap1),keigkap.kap1) + outer(conj(keigkap.kap2),keigkap.kap2);
+        // check decomposition of tensor, n version
+        check("momtens eigensystem n " + std::to_string(i) + " oneone",abs(res.oneone-kmat.oneone),10);
+        check("momtens eigensystem n " + std::to_string(i) + " twoone",abs(res.twoone-kmat.twoone),10);
+        check("momtens eigensystem n " + std::to_string(i) + " onetwo",abs(res.onetwo-kmat.onetwo),10);
+        check("momtens eigensystem n " + std::to_string(i) + " twotwo",abs(res.twotwo-kmat.twotwo),10);
         // n1 n2 checks
-        check("momtens eigensystem n2*n1",abs(keig.n2*keig.n1-wvdw::complex<T>{T(1),T(0)}),10);
+        check("momtens eigensystem n " + std::to_string(i) + " n2*n1",abs(keig.n2*keig.n1-wvdw::complex<T>{T(1),T(0)}),10);
+        // lbd1 lbd2 checks
+        check("momtens eigensystem n " + std::to_string(i) + " lbd1*lbd2",abs(keig.lbd1*keig.lbd2-k*k),10);
+        // check decomposition of tensor, kappa version
+        check("momtens eigensystem kap " + std::to_string(i) + "  oneone",abs(reskap.oneone-kmat.oneone),10);
+        check("momtens eigensystem kap " + std::to_string(i) + "  twoone",abs(reskap.twoone-kmat.twoone),10);
+        check("momtens eigensystem kap " + std::to_string(i) + "  onetwo",abs(reskap.onetwo-kmat.onetwo),10);
+        check("momtens eigensystem kap " + std::to_string(i) + "  twotwo",abs(reskap.twotwo-kmat.twotwo),10);
+        // kap1 kap2 checks
+        check("momtens eigensystem kap " + std::to_string(i) + "  kap2*kap1",abs(keigkap.kap2*keigkap.kap1-wvdw::complex<T>{m,T(0)}),10);
     }
 }
 
