@@ -4,8 +4,10 @@
 #include <string>
 #include <limits>
 #include <random>
+# include <array>
 #include <wvdw/spinor.hpp>
 #include <wvdw/fourvector.hpp>
+#include <wvdw/wavefunctions.hpp>
 
 int failures(0);
 
@@ -407,8 +409,8 @@ void test_spatnorm2() {
 
 template <typename T>
 void test_lightlike(std::mt19937& gen) {
+    using std::sqrt;
     for (int i = 0; i < 100; ++i) {
-        using std::sqrt;
         auto v = wvdw::random_fourvector<T>(gen);
         v.zero = spatnorm(v) ;
         check("lightlike", abs(v*v),10);
@@ -417,8 +419,8 @@ void test_lightlike(std::mt19937& gen) {
 
 template <typename T>
 void test_mass(std::mt19937& gen) {
+    using std::sqrt;
     for (int i = 0; i < 100; ++i) {
-        using std::sqrt;
         auto m = abs(wvdw::random_real<T>(gen));
         m+=0.1; // make sure m2 is not tiny
         auto v = wvdw::random_fourvector<T>(gen);
@@ -457,6 +459,15 @@ void test_momtens() {
     check("momtens upper/lower first contract twoone",abs(resfirst.twoone-expfirst.twoone),10);
     check("momtens upper/lower first contract onetwo",abs(resfirst.onetwo-expfirst.onetwo),10);
     check("momtens upper/lower first contract twotwo",abs(resfirst.twotwo-expfirst.twotwo),10);
+    // contraction of second components
+    auto ressecond = contract_second(reslow,resup);
+    auto expsecond = wvdw::tensor2<T,wvdw::index::ld,wvdw::index::ud>{
+        {T(35),T(0)},{T(0),T(0)},{T(0),T(0)},{T(35),T(0)}
+    };
+    check("momtens upper/lower second contract oneone",abs(ressecond.oneone-expsecond.oneone),10);
+    check("momtens upper/lower second contract twoone",abs(ressecond.twoone-expsecond.twoone),10);
+    check("momtens upper/lower second contract onetwo",abs(ressecond.onetwo-expsecond.onetwo),10);
+    check("momtens upper/lower second contract twotwo",abs(ressecond.twotwo-expsecond.twotwo),10);
     // full contract
     auto rescontract = contract(reslow,resup);
     auto expcontract = wvdw::complex<T>{T(70),0};
@@ -507,63 +518,98 @@ void test_momtens_contract_first_random(std::mt19937& gen) {
 }
 
 template <typename T>
-void test_momtens_eigensystem(std::mt19937& gen) {
+void test_momtens_contract_second() {
+    auto k = wvdw::fourvector<T>{T(1),T(0),T(0),T(0)};
+    auto p = wvdw::fourvector<T>{T(0),T(0),T(1),T(0)};
+    auto kmat = vec2tensor2(k);
+    auto pmat = raise_first(raise_second(vec2tensor2(p)));
+    auto res = contract_second(kmat,pmat);
+    auto exp = wvdw::tensor2<T,wvdw::index::ld,wvdw::index::ud>{
+        {T(0),T(0)},{T(0),T(1)},{T(0),-T(1)},{T(0),T(0)}
+    };
+    check("momtens contract second oneone",abs(res.oneone-exp.oneone),10);
+    check("momtens contract second twoone",abs(res.twoone-exp.twoone),10);
+    check("momtens contract second onetwo",abs(res.onetwo-exp.onetwo),10);
+    check("momtens contract second twotwo",abs(res.twotwo-exp.twotwo),10);
+}
+
+template <typename T>
+void test_momtens_contract_second_random(std::mt19937& gen) {
     for (int i = 0; i < 100; ++i) {
-        using std::sqrt;
-        using std::abs;
-        T eps = std::numeric_limits<T>::epsilon();
+        auto k = wvdw::random_fourvector<T>(gen);
+        auto kmat = vec2tensor2(k);
+        auto exp = (k*k) * wvdw::tensor2<T,wvdw::index::ld,wvdw::index::ud>{{T(1),T(0)},{T(0),T(0)},{T(0),T(0)},{T(1),T(0)}};
+        auto res = contract_second(kmat,raise_first(raise_second(kmat)));
+        check("momtens contract second random oneone",abs(res.oneone-exp.oneone),10);
+        check("momtens contract second random twoone",abs(res.twoone-exp.twoone),10);
+        check("momtens contract second random onetwo",abs(res.onetwo-exp.onetwo),10);
+        check("momtens contract second random twotwo",abs(res.twotwo-exp.twotwo),10);
+    }
+}
+
+template <typename T>
+void set_special_test_mom_mass(const int i, wvdw::fourvector<T>& k, T& m){
+    T eps = std::numeric_limits<T>::epsilon();
+    switch (i) {
+        case 0:
+            k = wvdw::fourvector<T>{T(0),T(0),T(0),T(1)};
+            break;
+        case 1:
+            k = wvdw::fourvector<T>{T(0),T(0),T(0),-T(1)};
+            break;
+        case 2:
+            m = T(0);
+            k = wvdw::fourvector<T>{T(0),T(0),T(0),T(1)};
+            break;
+        case 3:
+            m = T(0);
+            k = wvdw::fourvector<T>{T(0),T(0),T(0),-T(1)};
+            break;
+        case 4:
+            k = wvdw::fourvector<T>{T(0),T(0),T(0),T(0)};
+            break;
+        case 5:
+            m = T(0);
+            k = wvdw::fourvector<T>{T(0),T(0),T(0),T(0)};
+            break;
+        case 6:
+            m = T(0);
+            break;
+        case 7:
+            k = wvdw::fourvector<T>{T(0),eps*T(1),T(0),T(1)};
+            break;
+        case 8:
+            k = wvdw::fourvector<T>{T(0),eps*T(10),T(0),T(1)};
+            break;
+        case 9:
+            k = wvdw::fourvector<T>{T(0),eps*T(100),T(0),T(1)};
+            break;
+        case 10:
+            k = wvdw::fourvector<T>{T(0),eps*T(1000),T(0),T(1)};
+            break;
+        case 11:
+            k = wvdw::fourvector<T>{T(0),eps*T(1),T(0),-T(1)};
+            break;
+        case 12:
+            k = wvdw::fourvector<T>{T(0),eps*T(10),T(0),-T(1)};
+            break;
+        case 13:
+            k = wvdw::fourvector<T>{T(0),eps*T(100),T(0),-T(1)};
+            break;
+        case 14:
+            k = wvdw::fourvector<T>{T(0),eps*T(1000),T(0),-T(1)};
+            break;
+    }
+}
+
+template <typename T>
+void test_momtens_eigensystem(std::mt19937& gen) {
+    using std::sqrt;
+    using std::abs;
+    for (int i = 0; i < 100; ++i) {
         auto m = abs(wvdw::random_real<T>(gen));
         auto k = wvdw::random_fourvector<T>(gen);
-        switch (i) {
-            case 0:
-                k = wvdw::fourvector<T>{T(0),T(0),T(0),T(1)};
-                break;
-            case 1:
-                k = wvdw::fourvector<T>{T(0),T(0),T(0),-T(1)};
-                break;
-            case 2:
-                m = T(0);
-                k = wvdw::fourvector<T>{T(0),T(0),T(0),T(1)};
-                break;
-            case 3:
-                m = T(0);
-                k = wvdw::fourvector<T>{T(0),T(0),T(0),-T(1)};
-                break;
-            case 4:
-                k = wvdw::fourvector<T>{T(0),T(0),T(0),T(0)};
-                break;
-            case 5:
-                m = T(0);
-                k = wvdw::fourvector<T>{T(0),T(0),T(0),T(0)};
-                break;
-            case 6:
-                m = T(0);
-                break;
-            case 7:
-                k = wvdw::fourvector<T>{T(0),eps*T(1),T(0),T(1)};
-                break;
-            case 8:
-                k = wvdw::fourvector<T>{T(0),eps*T(10),T(0),T(1)};
-                break;
-            case 9:
-                k = wvdw::fourvector<T>{T(0),eps*T(100),T(0),T(1)};
-                break;
-            case 10:
-                k = wvdw::fourvector<T>{T(0),eps*T(1000),T(0),T(1)};
-                break;
-            case 11:
-                k = wvdw::fourvector<T>{T(0),eps*T(1),T(0),-T(1)};
-                break;
-            case 12:
-                k = wvdw::fourvector<T>{T(0),eps*T(10),T(0),-T(1)};
-                break;
-            case 13:
-                k = wvdw::fourvector<T>{T(0),eps*T(100),T(0),-T(1)};
-                break;
-            case 14:
-                k = wvdw::fourvector<T>{T(0),eps*T(1000),T(0),-T(1)};
-                break;
-        }
+        set_special_test_mom_mass(i, k, m);
         k.zero=sqrt(spatnorm2(k)+m*m);
         auto kmat = vec2tensor2(k);
         auto keig = vec2eigen(k,m);
@@ -586,6 +632,79 @@ void test_momtens_eigensystem(std::mt19937& gen) {
         check("momtens eigensystem kap " + std::to_string(i) + "  twotwo",abs(reskap.twotwo-kmat.twotwo),10);
         // kap1 kap2 checks
         check("momtens eigensystem kap " + std::to_string(i) + "  kap2*kap1",abs(keigkap.kap2*keigkap.kap1-wvdw::complex<T>{m,T(0)}),10);
+    }
+}
+
+// dirac spinor wave functions
+
+template <typename T, wvdw::diracsign S, wvdw::diracindex I>
+void test_diracspinor_weyl(std::mt19937& gen) {
+    using std::abs;
+    using std::sqrt;
+    for (int i = 0; i < 100; ++i) {
+        auto m = abs(wvdw::random_real<T>(gen));
+        auto k = wvdw::random_fourvector<T>(gen);
+        set_special_test_mom_mass(i, k, m);
+        k.zero=sqrt(spatnorm2(k)+m*m);
+        auto kmat = vec2tensor2(k);
+        auto dirac_psi = wvdw::get_diracspinor<T,S,I>(k,m);
+        auto weqn1_lhs = contract_second(conj(kmat),dirac_psi.psi);
+        auto weqn1_rhs = T(to_int(S))*m*dirac_psi.phi;
+        auto weqn2_lhs = contract_second(raise_first(raise_second(kmat)),dirac_psi.phi);
+        auto weqn2_rhs = T(to_int(S))*m*dirac_psi.psi;
+        check("dirac weyl equation 1 component 1",abs(weqn1_lhs.one-weqn1_rhs.one),10);
+        check("dirac weyl equation 1 component 2",abs(weqn1_lhs.two-weqn1_rhs.two),10);
+        check("dirac weyl equation 2 component 1",abs(weqn2_lhs.one-weqn2_rhs.one),10);
+        check("dirac weyl equation 2 component 2",abs(weqn2_lhs.two-weqn2_rhs.two),10);
+    }
+}
+
+template <typename T>
+void test_diracspinor_normalization(std::mt19937& gen) {
+    using std::abs;
+    using std::sqrt;
+    for (int i = 0; i < 100; ++i) {
+        auto m = abs(wvdw::random_real<T>(gen));
+        auto k = wvdw::random_fourvector<T>(gen);
+        set_special_test_mom_mass(i, k, m);
+        k.zero=sqrt(spatnorm2(k)+m*m);
+        std::array<wvdw::diracspinor<T>, 4> dirac_psi = {
+            wvdw::get_diracspinor<T,wvdw::diracsign::p,wvdw::diracindex::one>(k,m),
+            wvdw::get_diracspinor<T,wvdw::diracsign::m,wvdw::diracindex::one>(k,m),
+            wvdw::get_diracspinor<T,wvdw::diracsign::p,wvdw::diracindex::two>(k,m),
+            wvdw::get_diracspinor<T,wvdw::diracsign::m,wvdw::diracindex::two>(k,m)
+        };
+        std::array<wvdw::diracspinorbar<T>, 4> dirac_psibar = {
+            wvdw::get_diracspinorbar<T,wvdw::diracsign::p,wvdw::diracindex::one>(k,m),
+            wvdw::get_diracspinorbar<T,wvdw::diracsign::m,wvdw::diracindex::one>(k,m),
+            wvdw::get_diracspinorbar<T,wvdw::diracsign::p,wvdw::diracindex::two>(k,m),
+            wvdw::get_diracspinorbar<T,wvdw::diracsign::m,wvdw::diracindex::two>(k,m)
+        };
+        const int sgn[4] = {+1, -1, +1, -1};
+        const int idx[4] = { 1,  1,  2,  2};
+        wvdw::complex<T> exp, res;
+        for (int a=0; a<4; ++a) {
+            for (int b=0; b<4; ++b) {
+                // dagger version - note: we are contracting dotted with undotted -> not Lorentz-invariant!
+                // the paper (3.7) needs correction: for opposite signs, same indices, get 2*|k|
+                if (a==b) { // same signs, same indices
+                    exp = wvdw::complex<T>{T(2)*k.zero,T(0)};
+                } else if (idx[a] == idx[b]) { // opposite signs, same indices
+                    exp = wvdw::complex<T>{T(2)*spatnorm(k),T(0)};
+                } else { // all other combinations
+                    exp = wvdw::complex<T>{T(0),T(0)};
+                }
+                res =  conj(dirac_psi[a].phi.one)*dirac_psi[b].phi.one
+                      +conj(dirac_psi[a].phi.two)*dirac_psi[b].phi.two
+                      +conj(dirac_psi[a].psi.one)*dirac_psi[b].psi.one
+                      +conj(dirac_psi[a].psi.two)*dirac_psi[b].psi.two;
+                check("dirac spinor normalization dagger " + std::to_string(a) + " " + std::to_string(b),abs(exp - res),10);
+                // barred version
+                exp = wvdw::complex<T>{(a==b ? sgn[a]*T(2)*m : T(0)), T(0)};
+                res = contract(dirac_psibar[a].phi,dirac_psi[b].phi) + contract(dirac_psibar[a].psi,dirac_psi[b].psi);
+                check("dirac spinor normalization barred " + std::to_string(a) + " " + std::to_string(b),abs(exp - res),10);
+            }
+        }
     }
 }
 
@@ -731,9 +850,27 @@ int main() {
     
     test_momtens_contract_first_random<float>(gen);
     test_momtens_contract_first_random<double>(gen);
+    
+    test_momtens_contract_second<float>();
+    test_momtens_contract_second<double>();
+    
+    test_momtens_contract_second_random<float>(gen);
+    test_momtens_contract_second_random<double>(gen);
 
     test_momtens_eigensystem<float>(gen);
     test_momtens_eigensystem<double>(gen);
+
+    test_diracspinor_weyl<float,wvdw::diracsign::p,wvdw::diracindex::one>(gen);
+    test_diracspinor_weyl<float,wvdw::diracsign::m,wvdw::diracindex::one>(gen);
+    test_diracspinor_weyl<float,wvdw::diracsign::p,wvdw::diracindex::two>(gen);
+    test_diracspinor_weyl<float,wvdw::diracsign::m,wvdw::diracindex::two>(gen);
+    test_diracspinor_weyl<double,wvdw::diracsign::p,wvdw::diracindex::one>(gen);
+    test_diracspinor_weyl<double,wvdw::diracsign::m,wvdw::diracindex::one>(gen);
+    test_diracspinor_weyl<double,wvdw::diracsign::p,wvdw::diracindex::two>(gen);
+    test_diracspinor_weyl<double,wvdw::diracsign::m,wvdw::diracindex::two>(gen);
+
+    test_diracspinor_normalization<float>(gen);
+    test_diracspinor_normalization<double>(gen);
 
     // summarize unit tests
     std::cout << failures << " failures\n";

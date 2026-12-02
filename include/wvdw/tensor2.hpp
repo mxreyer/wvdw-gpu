@@ -76,14 +76,14 @@ WVDW_HD tensor2<T, I, lower_ind(J)> lower_second(tensor2<T,I,J> k) {
     return {-k.onetwo, -k.twotwo, k.oneone, k.twoone};
 }
 
-// contract both indices
+// contract both indices of two tensors
 template <typename T, index I, index J, index M, index N>
 WVDW_HD complex<T> contract(tensor2<T,I,J> k, tensor2<T,M,N> p) {
     static_assert(is_contractable(I,M) && is_contractable(J,N), "contracted indices need to match (upper and lower, both (un)dotted)");
     return k.oneone*p.oneone + k.twoone*p.twoone + k.onetwo*p.onetwo + k.twotwo*p.twotwo;
 }
 
-// contract first index only
+// contract first index only (of two tensors)
 template <typename T, index I, index J, index M, index N>
 WVDW_HD tensor2<T,J,N> contract_first(tensor2<T,I,J> k, tensor2<T,M,N> p) {
     static_assert(is_contractable(I,M), "contracted indices need to match (upper and lower, both (un)dotted)");
@@ -92,6 +92,35 @@ WVDW_HD tensor2<T,J,N> contract_first(tensor2<T,I,J> k, tensor2<T,M,N> p) {
     auto twoone = k.onetwo*p.oneone + k.twotwo*p.twoone;
     auto twotwo = k.onetwo*p.onetwo + k.twotwo*p.twotwo;
     return {oneone, twoone, onetwo, twotwo};
+}
+
+// contract second index only (of two tensors)
+template <typename T, index I, index J, index M, index N>
+WVDW_HD tensor2<T,I,M> contract_second(tensor2<T,I,J> k, tensor2<T,M,N> p) {
+    static_assert(is_contractable(J,N), "contracted indices need to match (upper and lower, both (un)dotted)");
+    auto oneone = k.oneone*p.oneone + k.onetwo*p.onetwo;
+    auto onetwo = k.oneone*p.twoone + k.onetwo*p.twotwo;
+    auto twoone = k.twoone*p.oneone + k.twotwo*p.onetwo;
+    auto twotwo = k.twoone*p.twoone + k.twotwo*p.twotwo;
+    return {oneone, twoone, onetwo, twotwo};
+}
+
+// contract first index with spinor
+template <typename T, index I, index J, index M>
+WVDW_HD spinor<T,J> contract_first(tensor2<T,I,J> k, spinor<T,M> phi) {
+    static_assert(is_contractable(I,M), "contracted indices need to match (upper and lower, both (un)dotted)");
+    auto one = k.oneone*phi.one + k.twoone*phi.two;
+    auto two = k.onetwo*phi.one + k.twotwo*phi.two;
+    return {one, two};
+}
+
+// contract second index with spinor
+template <typename T, index I, index J, index M>
+WVDW_HD spinor<T,I> contract_second(tensor2<T,I,J> k, spinor<T,M> phi) {
+    static_assert(is_contractable(J,M), "contracted indices need to match (upper and lower, both (un)dotted)");
+    auto one = k.oneone*phi.one + k.onetwo*phi.two;
+    auto two = k.twoone*phi.one + k.twotwo*phi.two;
+    return {one, two};
 }
 
 // outer spinor product
