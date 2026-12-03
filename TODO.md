@@ -29,7 +29,7 @@ Equation numbers refer to S. Dittmaier, hep-ph/9805445 (Phys. Rev. D 59 (1998) 0
 - [x] k·ε_± = 0 (3.13)
 - [x] ε_λ·ε*_λ′ = −δ_λλ′ (3.14)
 - [x] ε_± changes by ∝ k_Ȧk_B under a change of gauge spinor (text after Table 1)
-- [ ] record max relative error per test in float vs double (feeds the README precision table)
+- [x] record max relative error per test in float vs double (feeds the README precision table)
 
 ## Step 2 — γγ → f f̄ on the GPU
 
