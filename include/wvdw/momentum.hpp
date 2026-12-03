@@ -2,7 +2,7 @@
 #pragma once
 
 #include <wvdw/config.hpp>
-#include <wvdw/tensor2.hpp>
+#include <wvdw/tensor.hpp>
 #include <limits>
 #include <cmath>
 
@@ -79,7 +79,7 @@ WVDW_HD T mass(momentum<T> k) {
 
 // build wvdw tensor
 template <typename T>
-WVDW_HD tensor2<T,index::ld,index::l> vec2tensor2(momentum<T> k) {
+WVDW_HD tensor<T,index::ld,index::l> vec2tensor(momentum<T> k) {
     complex<T> oneone{k.zero+k.three,T(0)};
     complex<T> twoone{k.one,-k.two};
     complex<T> onetwo{k.one,k.two};

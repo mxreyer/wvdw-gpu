@@ -8,7 +8,7 @@ template <typename T, wvdw::diracsign S, wvdw::diracindex I>
 void test_diracspinor_weyl(wvdw::momentum<T> k, T m) {
     using std::abs;
     using std::sqrt;
-    auto kmat      = vec2tensor2(k);
+    auto kmat      = vec2tensor(k);
     auto dirac_psi = wvdw::get_diracspinor<T,S,I>(k,m);
     auto weqn1_lhs = contract_second(conj(kmat),dirac_psi.psi);
     auto weqn1_rhs = T(to_int(S))*m*dirac_psi.phi;
@@ -87,7 +87,7 @@ void test_polarization_kg_massless(wvdw::momentum<T> k, wvdw::momentum<T> g) {
     using std::abs;
     using std::sqrt;
     using std::round;
-    auto kmat  = raise_first(raise_second(vec2tensor2(k)));
+    auto kmat  = raise_first(raise_second(vec2tensor(k)));
     auto kspin = vec2eigenkap(k, T(0)).kap1;
     auto gspin = vec2eigenkap(g, T(0)).kap1;
     auto pol = wvdw::get_polarization<T,I,K>(kspin, gspin);
@@ -135,7 +135,7 @@ void test_polarization_gaugeshift_massless(wvdw::momentum<T> k, wvdw::momentum<T
     using std::sqrt;
     using std::round;
     using std::max;
-    auto kmat = vec2tensor2(k);
+    auto kmat = vec2tensor(k);
     auto kspin = vec2eigenkap(k, T(0)).kap1;
     auto g1spin = vec2eigenkap(g1, T(0)).kap1;
     auto g2spin = vec2eigenkap(g2, T(0)).kap1;

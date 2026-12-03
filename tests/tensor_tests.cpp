@@ -1,9 +1,9 @@
-// tensor2_tests.cpp
+// tensor_tests.cpp
 
 #include "tests_common.cpp"
 
 template <typename T, wvdw::index I, wvdw::index J>
-void test_dotdot(wvdw::tensor2<T,I,J> k) {
+void test_dotdot(wvdw::tensor<T,I,J> k) {
     auto res = conj(conj(k));
     check("dotdot oneone",abs(res.oneone-k.oneone),10);
     check("dotdot twoone",abs(res.twoone-k.twoone),10);
@@ -12,7 +12,7 @@ void test_dotdot(wvdw::tensor2<T,I,J> k) {
 }
 
 template <typename T, wvdw::index I, wvdw::index J>
-void test_lowerraise_first(wvdw::tensor2<T,I,J> k) {
+void test_lowerraise_first(wvdw::tensor<T,I,J> k) {
     static_assert(I == wvdw::index::l || I == wvdw::index::ld, "test_lowerraise_first needs a lower index");
     auto res = lower_first(raise_first(k));
     check("lowerraise first oneone",abs(res.oneone-k.oneone),10);
@@ -22,7 +22,7 @@ void test_lowerraise_first(wvdw::tensor2<T,I,J> k) {
 }
 
 template <typename T, wvdw::index I, wvdw::index J>
-void test_raiselower_first(wvdw::tensor2<T,I,J> k) {
+void test_raiselower_first(wvdw::tensor<T,I,J> k) {
     static_assert(I == wvdw::index::u || I == wvdw::index::ud, "test_raiselower_first needs an upper index");
     auto res = raise_first(lower_first(k));
     check("raiselower first oneone",abs(res.oneone-k.oneone),10);
@@ -32,7 +32,7 @@ void test_raiselower_first(wvdw::tensor2<T,I,J> k) {
 }
 
 template <typename T, wvdw::index I, wvdw::index J>
-void test_lowerraise_second(wvdw::tensor2<T,I,J> k) {
+void test_lowerraise_second(wvdw::tensor<T,I,J> k) {
     static_assert(J == wvdw::index::l || J == wvdw::index::ld, "test_lowerraise_second needs a lower index");
     auto res = lower_second(raise_second(k));
     check("lowerraise second oneone",abs(res.oneone-k.oneone),10);
@@ -42,7 +42,7 @@ void test_lowerraise_second(wvdw::tensor2<T,I,J> k) {
 }
 
 template <typename T, wvdw::index I, wvdw::index J>
-void test_raiselower_second(wvdw::tensor2<T,I,J> k) {
+void test_raiselower_second(wvdw::tensor<T,I,J> k) {
     static_assert(J == wvdw::index::u || J == wvdw::index::ud, "test_raiselower_second needs an upper index");
     auto res = raise_second(lower_second(k));
     check("raiselower second oneone",abs(res.oneone-k.oneone),10);
@@ -52,7 +52,7 @@ void test_raiselower_second(wvdw::tensor2<T,I,J> k) {
 }
 
 template <typename T, wvdw::index I, wvdw::index J>
-void test_raiselower_all(wvdw::tensor2<T,I,J> k) {
+void test_raiselower_all(wvdw::tensor<T,I,J> k) {
     static_assert(
         (I == wvdw::index::u || I == wvdw::index::ud) && (J == wvdw::index::u || J == wvdw::index::ud),
         "test_raiselower_all needs upper indices");
@@ -69,7 +69,7 @@ void run_all(std::mt19937& gen) {
 
     for (int i = 0; i < 100; ++i) {
 
-        auto k = wvdw::random_tensor2<T,I,J>(gen);
+        auto k = wvdw::random_tensor<T,I,J>(gen);
         
         test_dotdot<T,I,J>(k);
 

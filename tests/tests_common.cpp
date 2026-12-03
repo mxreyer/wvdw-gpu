@@ -28,9 +28,9 @@ std::ostream& operator<<(std::ostream& os, const spinor<T,I>& phi) {
     return os;
 }
 
-// print tensor2
+// print tensor
 template <typename T, index I, index J>
-std::ostream& operator<<(std::ostream& os, const tensor2<T,I,J>& k) {
+std::ostream& operator<<(std::ostream& os, const tensor<T,I,J>& k) {
     os << "(" << k.oneone << ", " << k.twoone << "," << k.onetwo << ", " << k.twotwo << ")";
     return os;
 }
@@ -67,9 +67,9 @@ spinor<T,I> random_spinor(std::mt19937& gen) {
     return {a, b};
 }
 
-// generate random tensor2
+// generate random tensor
 template <typename T, index I, index J>
-tensor2<T,I,J> random_tensor2(std::mt19937& gen) {
+tensor<T,I,J> random_tensor(std::mt19937& gen) {
     auto a = wvdw::random_complex<T>(gen);
     auto b = wvdw::random_complex<T>(gen);
     auto c = wvdw::random_complex<T>(gen);

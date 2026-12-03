@@ -63,8 +63,8 @@ template <typename T>
 void test_momtens() {
     auto k = wvdw::momentum<T>{T(7),T(1),T(2),T(3)};
     // lowering indices
-    auto reslow = vec2tensor2(k);
-    auto explow = wvdw::tensor2<T,wvdw::index::ld,wvdw::index::l>{
+    auto reslow = vec2tensor(k);
+    auto explow = wvdw::tensor<T,wvdw::index::ld,wvdw::index::l>{
         {T(10),T(0)},{T(1),-T(2)},{T(1),T(2)},{T(4),T(0)}
     };
     check("momtens lower oneone",abs(reslow.oneone-explow.oneone),10);
@@ -73,7 +73,7 @@ void test_momtens() {
     check("momtens lower twotwo",abs(reslow.twotwo-explow.twotwo),10);
     // raising indices
     auto resup = raise_second(raise_first(reslow));
-    auto expup = wvdw::tensor2<T,wvdw::index::ud,wvdw::index::u>{
+    auto expup = wvdw::tensor<T,wvdw::index::ud,wvdw::index::u>{
         {T(4),T(0)},{-T(1),-T(2)},{-T(1),T(2)},{T(10),T(0)}
     };
     check("momtens upper oneone",abs(resup.oneone-expup.oneone),10);
@@ -82,7 +82,7 @@ void test_momtens() {
     check("momtens upper twotwo",abs(resup.twotwo-expup.twotwo),10);
     // contraction of first components
     auto resfirst = contract_first(reslow,resup);
-    auto expfirst = wvdw::tensor2<T,wvdw::index::l,wvdw::index::u>{
+    auto expfirst = wvdw::tensor<T,wvdw::index::l,wvdw::index::u>{
         {T(35),T(0)},{T(0),T(0)},{T(0),T(0)},{T(35),T(0)}
     };
     check("momtens upper/lower first contract oneone",abs(resfirst.oneone-expfirst.oneone),10);
@@ -91,7 +91,7 @@ void test_momtens() {
     check("momtens upper/lower first contract twotwo",abs(resfirst.twotwo-expfirst.twotwo),10);
     // contraction of second components
     auto ressecond = contract_second(reslow,resup);
-    auto expsecond = wvdw::tensor2<T,wvdw::index::ld,wvdw::index::ud>{
+    auto expsecond = wvdw::tensor<T,wvdw::index::ld,wvdw::index::ud>{
         {T(35),T(0)},{T(0),T(0)},{T(0),T(0)},{T(35),T(0)}
     };
     check("momtens upper/lower second contract oneone",abs(ressecond.oneone-expsecond.oneone),10);
@@ -106,8 +106,8 @@ void test_momtens() {
 
 template <typename T>
 void test_momtens_contract(wvdw::momentum<T> k, wvdw::momentum<T> p) {
-    auto kmat = vec2tensor2(k);
-    auto pmat = raise_first(raise_second(vec2tensor2(p)));
+    auto kmat = vec2tensor(k);
+    auto pmat = raise_first(raise_second(vec2tensor(p)));
     auto exp = wvdw::complex<T>{T(2)*k*p,T(0)};
     auto res = contract(kmat,pmat);
     check("momtens contract", abs(exp - res),10);
@@ -117,10 +117,10 @@ template <typename T>
 void test_momtens_contract_first() {
     auto k = wvdw::momentum<T>{T(1),T(0),T(0),T(0)};
     auto p = wvdw::momentum<T>{T(0),T(0),T(1),T(0)};
-    auto kmat = vec2tensor2(k);
-    auto pmat = raise_first(raise_second(vec2tensor2(p)));
+    auto kmat = vec2tensor(k);
+    auto pmat = raise_first(raise_second(vec2tensor(p)));
     auto res = contract_first(kmat,pmat);
-    auto exp = wvdw::tensor2<T,wvdw::index::l,wvdw::index::u>{
+    auto exp = wvdw::tensor<T,wvdw::index::l,wvdw::index::u>{
         {T(0),T(0)},{T(0),-T(1)},{T(0),T(1)},{T(0),T(0)}
     };
     check("momtens contract first oneone",abs(res.oneone-exp.oneone),10);
@@ -131,8 +131,8 @@ void test_momtens_contract_first() {
 
 template <typename T>
 void test_momtens_contract_first_random(wvdw::momentum<T> k) {
-    auto kmat = vec2tensor2(k);
-    auto exp = (k*k) * wvdw::tensor2<T,wvdw::index::l,wvdw::index::u>{{T(1),T(0)},{T(0),T(0)},{T(0),T(0)},{T(1),T(0)}};
+    auto kmat = vec2tensor(k);
+    auto exp = (k*k) * wvdw::tensor<T,wvdw::index::l,wvdw::index::u>{{T(1),T(0)},{T(0),T(0)},{T(0),T(0)},{T(1),T(0)}};
     auto res = contract_first(kmat,raise_first(raise_second(kmat)));
     check("momtens contract first random oneone",abs(res.oneone-exp.oneone),10);
     check("momtens contract first random twoone",abs(res.twoone-exp.twoone),10);
@@ -144,10 +144,10 @@ template <typename T>
 void test_momtens_contract_second() {
     auto k = wvdw::momentum<T>{T(1),T(0),T(0),T(0)};
     auto p = wvdw::momentum<T>{T(0),T(0),T(1),T(0)};
-    auto kmat = vec2tensor2(k);
-    auto pmat = raise_first(raise_second(vec2tensor2(p)));
+    auto kmat = vec2tensor(k);
+    auto pmat = raise_first(raise_second(vec2tensor(p)));
     auto res = contract_second(kmat,pmat);
-    auto exp = wvdw::tensor2<T,wvdw::index::ld,wvdw::index::ud>{
+    auto exp = wvdw::tensor<T,wvdw::index::ld,wvdw::index::ud>{
         {T(0),T(0)},{T(0),T(1)},{T(0),-T(1)},{T(0),T(0)}
     };
     check("momtens contract second oneone",abs(res.oneone-exp.oneone),10);
@@ -158,8 +158,8 @@ void test_momtens_contract_second() {
 
 template <typename T>
 void test_momtens_contract_second_random(wvdw::momentum<T> k) {
-    auto kmat = vec2tensor2(k);
-    auto exp = (k*k) * wvdw::tensor2<T,wvdw::index::ld,wvdw::index::ud>{{T(1),T(0)},{T(0),T(0)},{T(0),T(0)},{T(1),T(0)}};
+    auto kmat = vec2tensor(k);
+    auto exp = (k*k) * wvdw::tensor<T,wvdw::index::ld,wvdw::index::ud>{{T(1),T(0)},{T(0),T(0)},{T(0),T(0)},{T(1),T(0)}};
     auto res = contract_second(kmat,raise_first(raise_second(kmat)));
     check("momtens contract second random oneone",abs(res.oneone-exp.oneone),10);
     check("momtens contract second random twoone",abs(res.twoone-exp.twoone),10);
@@ -171,7 +171,7 @@ template <typename T>
 void test_momtens_eigensystem(wvdw::momentum<T> k, T m) {
     using std::sqrt;
     using std::abs;
-    auto kmat = vec2tensor2(k);
+    auto kmat = vec2tensor(k);
     auto keig = vec2eigen(k,m);
     auto res = keig.lbd1*outer(conj(keig.n1),keig.n1) + keig.lbd2*outer(conj(keig.n2),keig.n2);
     auto keigkap = vec2eigenkap(k,m);

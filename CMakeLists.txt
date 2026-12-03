@@ -37,7 +37,7 @@ enable_testing()
 foreach(test IN ITEMS
     complex_tests
     spinor_tests
-    tensor2_tests
+    tensor_tests
     momentum_tests
     wavefunctions_tests)
   add_executable(${test} tests/${test}.cpp)

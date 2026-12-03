@@ -46,7 +46,7 @@ struct diracspinorbar {
 
 // polarization
 template <typename T, index I, index J>
-using polarization = tensor2<T, I, J>;
+using polarization = tensor<T, I, J>;
 
 // calculate dirac spinor
 template <typename T, diracsign S, diracindex I>
