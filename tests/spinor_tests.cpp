@@ -1,66 +1,66 @@
 // spinor_tests.cpp
 
-#include "tests_common.cpp"
+#include "tests_common.hpp"
 
 template <typename T, wvdw::index I>
 void test_spinorprod_sign() {
     auto phi = wvdw::spinor<T,I>{{T(1),T(0)},{T(0),T(0)}};
     auto psi = wvdw::spinor<T,I>{{T(0),T(0)},{T(1),T(0)}};
     wvdw::complex<T> one{T(1), T(0)};
-    check("spinorprod sign", abs(phi*psi - one),10);
+    check("spinorprod sign", "", abs(phi*psi - one),10);
 }
 
 template <typename T, wvdw::index I>
 void test_spinorprod_antisymm(wvdw::spinor<T,I> phi, wvdw::spinor<T,I> psi) {
-    check("spinorprod antisymm", abs(phi*psi + psi*phi),10);
+    check("spinorprod antisymm", "", abs(phi*psi + psi*phi),10);
 }
 
 template <typename T, wvdw::index I>
 void test_dotted_product(wvdw::spinor<T,I> phi, wvdw::spinor<T,I> psi) {
-    check("dotted product", abs(conj(phi*psi) + conj(psi)*conj(phi)),10);
+    check("dotted product", "", abs(conj(phi*psi) + conj(psi)*conj(phi)),10);
 }
 
 template <typename T, wvdw::index I>
 void test_raised_product(wvdw::spinor<T,I> phi, wvdw::spinor<T,I> psi) {
     static_assert(I == wvdw::index::l || I == wvdw::index::ld, "test_raised_product needs a lower index");
-    check("raised product",abs(phi*psi - raise(phi)*raise(psi)),10);
+    check("raised product", "", abs(phi*psi - raise(phi)*raise(psi)),10);
 }
 
 template <typename T, wvdw::index I>
 void test_spinorprod_vs_contract(wvdw::spinor<T,I> phi, wvdw::spinor<T,I> psi) {
     static_assert(I == wvdw::index::l || I == wvdw::index::ld, "test_raiselower needs a lower index");
-    check("spinorprod vs contract 1", abs(phi*psi - contract(phi,raise(psi))),10);
-    check("spinorprod vs contract 2", abs(phi*psi + contract(raise(phi),psi)),10);
-    check("spinorprod vs contract 3", abs(conj(phi*psi) - contract(conj(phi),conj(raise(psi)))),10);
-    check("spinorprod vs contract 4", abs(conj(phi*psi) + contract(conj(raise(phi)),conj(psi))),10);
+    check("spinorprod vs contract", "cpt 1", abs(phi*psi - contract(phi,raise(psi))),10);
+    check("spinorprod vs contract", "cpt 2", abs(phi*psi + contract(raise(phi),psi)),10);
+    check("spinorprod vs contract", "cpt 3", abs(conj(phi*psi) - contract(conj(phi),conj(raise(psi)))),10);
+    check("spinorprod vs contract", "cpt 4", abs(conj(phi*psi) + contract(conj(raise(phi)),conj(psi))),10);
 }
 
 template <typename T, wvdw::index I>
 void test_schouten(wvdw::spinor<T,I> phi, wvdw::spinor<T,I> psi, wvdw::spinor<T,I> xi, wvdw::spinor<T,I> eta) {
-    check("schouten", abs((phi*psi)*(xi*eta) + (phi*xi)*(eta*psi) + (phi*eta)*(psi*xi)),20);
+    check("schouten", "", abs((phi*psi)*(xi*eta) + (phi*xi)*(eta*psi) + (phi*eta)*(psi*xi)),20);
 }
 
 template <typename T, wvdw::index I>
 void test_dotdot(wvdw::spinor<T,I> phi) {
     auto res = conj(conj(phi));
-    check("dotdot one",abs(res.one-phi.one),10);
-    check("dotdot two",abs(res.two-phi.two),10);
+    check("dotdot", "cpt one",abs(res.one-phi.one),10);
+    check("dotdot", "cpt two",abs(res.two-phi.two),10);
 }
 
 template <typename T, wvdw::index I>
 void test_raiselower(wvdw::spinor<T,I> phi) {
     static_assert(I == wvdw::index::u || I == wvdw::index::ud, "test_raiselower needs an upper index");
     auto res = raise(lower(phi));
-    check("raiselower one",abs(res.one-phi.one),10);
-    check("raiselower two",abs(res.two-phi.two),10);
+    check("raiselower", "cpt one",abs(res.one-phi.one),10);
+    check("raiselower", "cpt two",abs(res.two-phi.two),10);
 }
 
 template <typename T, wvdw::index I>
 void test_lowerraise(wvdw::spinor<T,I> phi) {
     static_assert(I == wvdw::index::l || I == wvdw::index::ld, "test_raiselower needs a lower index");
     auto res = lower(raise(phi));
-    check("lowerraise one",abs(res.one-phi.one),10);
-    check("lowerraise two",abs(res.two-phi.two),10);
+    check("lowerraise", "cpt one",abs(res.one-phi.one),10);
+    check("lowerraise", "cpt two",abs(res.two-phi.two),10);
 }
 
 // run all tests
@@ -118,6 +118,8 @@ int main() {
     run_all<double,wvdw::index::u>(gen);
     run_all<double,wvdw::index::ud>(gen);
 
+    print_precision_table();
+    
     std::cout << failures << " failures\n";
     return failures == 0 ? 0 : 1;
 }

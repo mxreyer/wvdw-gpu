@@ -1,49 +1,49 @@
 // complex_tests.cpp
 
-#include "tests_common.cpp"
+#include "tests_common.hpp"
 
 template <typename T>
 void test_complex_commutes(wvdw::complex<T> a, wvdw::complex<T> b) {
-    check("complex commutes", abs(a*b - b*a),10);
+    check("complex commutes", "", abs(a*b - b*a),10);
 }
 
 template <typename T>
 void test_imagi_square() {
     wvdw::complex<T> imagi{T(0), T(1)};
     wvdw::complex<T> one{T(1), T(0)};
-    check("imagi square", abs(imagi*imagi + one),10);
+    check("imagi square", "", abs(imagi*imagi + one),10);
 }
 
 template <typename T>
 void test_abs_mult(wvdw::complex<T> a, wvdw::complex<T> b) {
-    check("abs mult", abs(abs(a)*abs(b) - abs(a*b)),10);
+    check("abs mult", "", abs(abs(a)*abs(b) - abs(a*b)),10);
 }
 
 template <typename T>
 void test_mult_conj(wvdw::complex<T> a) {
     wvdw::complex<T> res{abs2(a), T(0)};
-    check("mult conj", abs(a*conj(a) - res),10);
+    check("mult conj", "", abs(a*conj(a) - res),10);
 }
 
 template <typename T>
 void test_mult_div(wvdw::complex<T> a, wvdw::complex<T> b) {
-    check("mult div", abs((a*b)/b - a),10);
+    check("mult div", "", abs((a*b)/b - a),10);
 }
 
 template <typename T>
 void test_realmult_div(wvdw::complex<T> a, T r) {
-    check("realmult div", abs((a*r)/r - a),10);
+    check("realmult div", "", abs((a*r)/r - a),10);
 }
 
 template <typename T>
 void test_mult_real_vs_complex(wvdw::complex<T> a, T r) {
     wvdw::complex<T> b{r, T(0)};
-    check("mult real vs complex", abs(r*a - b*a),10);
+    check("mult real vs complex", "", abs(r*a - b*a),10);
 }
 
 template <typename T>
 void test_unary_minus(wvdw::complex<T> a) {
-    check("unary minus", abs(a + (-a)),10);
+    check("unary minus", "", abs(a + (-a)),10);
 }
 
 // run all tests
@@ -81,6 +81,8 @@ int main() {
 
     run_all<float>(gen);
     run_all<double>(gen);
+
+    print_precision_table();
 
     std::cout << failures << " failures\n";
     return failures == 0 ? 0 : 1;

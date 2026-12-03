@@ -1,6 +1,6 @@
 // wavefunction_tests.cpp
 
-#include "tests_common.cpp"
+#include "tests_common.hpp"
 
 // dirac spinor wave functions
 
@@ -14,10 +14,10 @@ void test_diracspinor_weyl(wvdw::momentum<T> k, T m) {
     auto weqn1_rhs = T(to_int(S))*m*dirac_psi.phi;
     auto weqn2_lhs = contract_second(raise_first(raise_second(kmat)),dirac_psi.phi);
     auto weqn2_rhs = T(to_int(S))*m*dirac_psi.psi;
-    check("diracspinor weyl equation 1 component 1",abs(weqn1_lhs.one-weqn1_rhs.one),10);
-    check("diracspinor weyl equation 1 component 2",abs(weqn1_lhs.two-weqn1_rhs.two),10);
-    check("diracspinor weyl equation 2 component 1",abs(weqn2_lhs.one-weqn2_rhs.one),10);
-    check("diracspinor weyl equation 2 component 2",abs(weqn2_lhs.two-weqn2_rhs.two),10);
+    check("weyl equation", "eqn 1 cpt 1",abs(weqn1_lhs.one-weqn1_rhs.one),10);
+    check("weyl equation", "eqn 1 cpt 2",abs(weqn1_lhs.two-weqn1_rhs.two),10);
+    check("weyl equation", "eqn 2 cpt 1",abs(weqn2_lhs.one-weqn2_rhs.one),10);
+    check("weyl equation", "eqn 2 cpt 2",abs(weqn2_lhs.two-weqn2_rhs.two),10);
 }
 
 template <typename T>
@@ -39,7 +39,7 @@ void test_diracspinor_normalization(wvdw::momentum<T> k, T m) {
     const int sgn[4] = {+1, -1, +1, -1};
     const int idx[4] = { 1,  1,  2,  2};
     wvdw::complex<T> exp, res;
-    std::string msg;
+    std::string nme, det;
     for (int a=0; a<4; ++a) {
         for (int b=0; b<4; ++b) {
             // dagger version - note: we are contracting dotted with undotted -> not Lorentz-invariant!
@@ -55,13 +55,15 @@ void test_diracspinor_normalization(wvdw::momentum<T> k, T m) {
                   +conj(dirac_psi[a].phi.two)*dirac_psi[b].phi.two
                   +conj(dirac_psi[a].psi.one)*dirac_psi[b].psi.one
                   +conj(dirac_psi[a].psi.two)*dirac_psi[b].psi.two;
-            msg="dirac spinor normalization dagger "+ std::to_string(a) + " " + std::to_string(b);
-            check(msg,abs(exp-res),10);
+            nme = "diracspinor normalization";
+            det = "dagger, "+ std::to_string(a) + ", " + std::to_string(b);
+            check(nme,det,abs(exp-res),10);
             // barred version
             exp = wvdw::complex<T>{(a==b ? sgn[a]*T(2)*m : T(0)), T(0)};
             res = contract(dirac_psibar[a].phi,dirac_psi[b].phi) + contract(dirac_psibar[a].psi,dirac_psi[b].psi);
-            msg="dirac spinor normalization barred "+ std::to_string(a) + " " + std::to_string(b);
-            check(msg,abs(exp - res),10);
+            nme = "dirac spinor normalization";
+            det = "barred, "+ std::to_string(a) + ", " + std::to_string(b);
+            check(nme, det, abs(exp - res),10);
         }
     }
 }
@@ -74,10 +76,10 @@ void test_diracspinor_mf(wvdw::momentum<T> k, T m) {
     auto dirac_psibar_plstwo = wvdw::get_diracspinorbar<T,wvdw::diracsign::p,wvdw::diracindex::two>(k,m);
     auto dirac_psi_minone    = wvdw::get_diracspinor   <T,wvdw::diracsign::m,wvdw::diracindex::one>(k,m);
     auto dirac_psi_mintwo    = wvdw::get_diracspinor   <T,wvdw::diracsign::m,wvdw::diracindex::two>(k,m);
-    check("diracspinor bar + 1 <phi,psi>=+mf",abs(contract(dirac_psibar_plsone.phi,conj(dirac_psibar_plsone.psi)) - wvdw::complex<T>{m,T(0)}),10);
-    check("diracspinor bar + 2 <phi,psi>=+mf",abs(contract(dirac_psibar_plstwo.phi,conj(dirac_psibar_plstwo.psi)) - wvdw::complex<T>{m,T(0)}),10);
-    check("diracspinor     - 1 <phi,psi>=-mf",abs(contract(dirac_psi_minone.phi,   conj(dirac_psi_minone.psi))    + wvdw::complex<T>{m,T(0)}),10);
-    check("diracspinor     - 2 <phi,psi>=-mf",abs(contract(dirac_psi_mintwo.phi,   conj(dirac_psi_mintwo.psi))    + wvdw::complex<T>{m,T(0)}),10);
+    check("<phi,psi>=+-mf","psibar+1",abs(contract(dirac_psibar_plsone.phi,conj(dirac_psibar_plsone.psi)) - wvdw::complex<T>{m,T(0)}),10);
+    check("<phi,psi>=+-mf","psibar+2",abs(contract(dirac_psibar_plstwo.phi,conj(dirac_psibar_plstwo.psi)) - wvdw::complex<T>{m,T(0)}),10);
+    check("<phi,psi>=+-mf","psi-1",   abs(contract(dirac_psi_minone.phi,   conj(dirac_psi_minone.psi))    + wvdw::complex<T>{m,T(0)}),10);
+    check("<phi,psi>=+-mf","psi-2",   abs(contract(dirac_psi_mintwo.phi,   conj(dirac_psi_mintwo.psi))    + wvdw::complex<T>{m,T(0)}),10);
 }
 
 // polarization vector wave functions
@@ -96,7 +98,7 @@ void test_polarization_kg_massless(wvdw::momentum<T> k, wvdw::momentum<T> g) {
     T kabs2 = abs2(kspin.one)+abs2(kspin.two);
     T gabs2 = abs2(gspin.one)+abs2(gspin.two);
     int fac = round(T(10)*sqrt(kabs2*gabs2/kg2));
-    check("polarization kg massless",abs(contract(kmat,pol)),fac);
+    check("klein-gordon", "massless", abs(contract(kmat,pol)),fac);
 }
 
 template <typename T>
@@ -123,8 +125,9 @@ void test_polarization_normalization_massless(wvdw::momentum<T> k, wvdw::momentu
     for (int a=0; a<2; ++a) {
         for (int b=0; b<2; ++b) {  
             res = wvdw::complex<T>{a==b ? -T(2) : T(0),T(0)};
-            std::string msg = "polarization normalization massless "+ std::to_string(a) + " " + std::to_string(b);
-            check(msg,abs(contract(polin[a],raise_first(raise_second(polout[b]))) - res),fac);
+            std::string nme = "polarization normalization";
+            std::string det = "massless, "+ std::to_string(a) + ", " + std::to_string(b);
+            check(nme,det,abs(contract(polin[a],raise_first(raise_second(polout[b]))) - res),fac);
         }
     }
 }
@@ -142,7 +145,7 @@ void test_polarization_gaugeshift_massless(wvdw::momentum<T> k, wvdw::momentum<T
     auto pol1 = wvdw::get_polarization<T,I,K>(kspin, g1spin);
     auto pol2 = wvdw::get_polarization<T,I,K>(kspin, g2spin);
     auto poldiff = pol1-pol2;
-    std::string msg;
+    std::string nme, det;
     wvdw::complex<T> res;
     // in the difference of pol vectors, we expect cancellations of O(max(|k||g_i|/<k*g_i>))
     T kg12 = abs2(kspin*g1spin);
@@ -155,10 +158,11 @@ void test_polarization_gaugeshift_massless(wvdw::momentum<T> k, wvdw::momentum<T
         for (int b=0; b<2; b++) {
             for (int c=0; c<2; c++) {
                 for (int d=0; d<2; d++) {
-                    msg = "polarization gaugeshift component "+ std::to_string(a) + " " + std::to_string(b) +
-                        " " + std::to_string(c) + " " + std::to_string(d);
+                    nme = "polarization gaugeshift";
+                    det = "cpt "+ std::to_string(a) + ", " + std::to_string(b) +
+                        "; " + std::to_string(c) + ", " + std::to_string(d);
                     res = component(poldiff,a,b)*component(kmat,c,d) - component(poldiff,c,d)*component(kmat,a,b);
-                    check(msg, abs(res), fac);
+                    check(nme, det, abs(res), fac);
                 }
             }
         }
@@ -221,6 +225,8 @@ int main() {
 
     run_all<float>(gen);
     run_all<double>(gen);
+
+    print_precision_table();
 
     std::cout << failures << " failures\n";
     return failures == 0 ? 0 : 1;

@@ -1,9 +1,13 @@
-// complex_tests.cpp
+// tests_common.cpp
 
 #include <iostream>
+#include <iomanip>
 #include <string>
 #include <limits>
 #include <random>
+#include <map>
+#include <algorithm>
+#include <type_traits>
 #include <wvdw/spinor.hpp>
 #include <wvdw/momentum.hpp>
 #include <wvdw/wavefunctions.hpp>
@@ -91,17 +95,64 @@ momentum<T> random_momentum(std::mt19937& gen) {
 
 } // namespace wvdw
 
+// failure counter, per test file (inline)
 inline int failures(0);
+
+// type to store precision results in (for precision table)
+struct precision_record {
+    double max_float  = 0.0;
+    double max_double = 0.0;
+    int    factor     = 0;
+};
+
+// precision table, per test file (inline)
+inline std::map<std::string,precision_record> precision_table;
+
+// print precision table
+inline void print_precision_table() {
+    // precompute column width
+    std::size_t w = 4;
+    for (const auto& [name, rec] : precision_table) {
+        w = std::max(w, name.size());
+    }
+    // print table
+    std::cout << std::fixed << std::setprecision(2);
+    std::cout << std::left << std::setw(w) << "test" << " | " << std::right
+              << "max float err (x eps) | max double err (x eps) | allowed error (x eps)\n";
+    std::cout << std::string(w + 21 + 22 + 21 + 9, '-') << "\n";
+    for (const auto& [name, rec] : precision_table) {
+        std::cout << std::left  << std::setw(w)  << name           << " | "
+                  << std::right << std::setw(21) << rec.max_float  << " | "
+                                << std::setw(22) << rec.max_double << " | "
+                                << std::setw(21) << rec.factor     << "\n";
+    }
+    std::cout << std::defaultfloat << std::setprecision(6);
+}
 
 // test harness
 template <typename T>
-void check(const std::string& name, T error, int factor) {
-    T tol = factor * std::numeric_limits<T>::epsilon();
+inline void check(const std::string& name, const std::string& detail, T error, int factor) {
+    // compute tolerance
+    T eps = std::numeric_limits<T>::epsilon();
+    T tol = factor * eps;
+
+    // record error
+    auto& rec = precision_table[name];
+    double ratio = double(error)/eps;
+    if constexpr (std::is_same_v<T,float>) {
+        rec.max_float = std::max(rec.max_float, ratio);
+    } else {
+        rec.max_double = std::max(rec.max_double, ratio);
+    }
+    rec.factor = std::max(rec.factor, factor);
+
+    // check error vs tolerance
     if (!(error <= tol)) { // in contrast to error>tol, this makes NaN fail
-        std::cout << "FAIL " << name << " error=" << error << "\n";
+        std::cout << "FAIL " << name << " detail= " << detail << " error=" << error << "\n";
         ++failures;
     }
 }
+
 
 // overwrite random test momentum/mass i with special test case (massive)
 template <typename T>
