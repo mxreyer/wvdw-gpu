@@ -93,12 +93,7 @@ void test_polarization_kg_massless(wvdw::momentum<T> k, wvdw::momentum<T> g) {
     auto kspin = vec2eigenkap(k, T(0)).kap1;
     auto gspin = vec2eigenkap(g, T(0)).kap1;
     auto pol = wvdw::get_polarization<T,I,K>(kspin, gspin);
-    // in the calculation of the lhs, we expect cancellations of O(|k||g|/<k*g>)
-    T kg2 = abs2(kspin*gspin);
-    T kabs2 = abs2(kspin.one)+abs2(kspin.two);
-    T gabs2 = abs2(gspin.one)+abs2(gspin.two);
-    int fac = round(T(10)*sqrt(kabs2*gabs2/kg2));
-    check("klein-gordon", "massless", abs(contract(kmat,pol)),fac);
+    check("klein-gordon", "massless", abs(contract(kmat,pol)),T(100));
 }
 
 template <typename T>
@@ -117,17 +112,12 @@ void test_polarization_normalization_massless(wvdw::momentum<T> k, wvdw::momentu
         wvdw::get_polarization<T,wvdw::polindex::m,wvdw::polkin::out>(kspin, gspin)
     };
     wvdw::complex<T> res;
-    // in the calculation of the norm, we expect cancellations of O(|k|^2|g|^2/<k*g>^2)
-    T kg2 = abs2(kspin*gspin);
-    T kabs2 = abs2(kspin.one)+abs2(kspin.two);
-    T gabs2 = abs2(gspin.one)+abs2(gspin.two);
-    int fac = round(T(10)*kabs2*gabs2/kg2);
     for (int a=0; a<2; ++a) {
         for (int b=0; b<2; ++b) {  
             res = wvdw::complex<T>{a==b ? -T(2) : T(0),T(0)};
             std::string nme = "polarization normalization";
             std::string det = "massless, "+ std::to_string(a) + ", " + std::to_string(b);
-            check(nme,det,abs(contract(polin[a],raise_first(raise_second(polout[b]))) - res),fac);
+            check(nme,det,abs(contract(polin[a],raise_first(raise_second(polout[b]))) - res),T(100));
         }
     }
 }
@@ -147,13 +137,6 @@ void test_polarization_gaugeshift_massless(wvdw::momentum<T> k, wvdw::momentum<T
     auto poldiff = pol1-pol2;
     std::string nme, det;
     wvdw::complex<T> res;
-    // in the difference of pol vectors, we expect cancellations of O(max(|k||g_i|/<k*g_i>))
-    T kg12 = abs2(kspin*g1spin);
-    T kg22 = abs2(kspin*g2spin);
-    T kabs2 = abs2(kspin.one)+abs2(kspin.two);
-    T g1abs2 = abs2(g1spin.one)+abs2(g1spin.two);
-    T g2abs2 = abs2(g2spin.one)+abs2(g2spin.two);
-    int fac = round(T(10)*sqrt(kabs2*max(g1abs2/kg12,g2abs2/kg22))*kabs2); // second kabs2 is from kmat
     for (int a=0; a<2; a++) {
         for (int b=0; b<2; b++) {
             for (int c=0; c<2; c++) {
@@ -162,7 +145,7 @@ void test_polarization_gaugeshift_massless(wvdw::momentum<T> k, wvdw::momentum<T
                     det = "cpt "+ std::to_string(a) + ", " + std::to_string(b) +
                         "; " + std::to_string(c) + ", " + std::to_string(d);
                     res = component(poldiff,a,b)*component(kmat,c,d) - component(poldiff,c,d)*component(kmat,a,b);
-                    check(nme, det, abs(res), fac);
+                    check(nme, det, abs(res), T(100));
                 }
             }
         }
