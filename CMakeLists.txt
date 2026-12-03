@@ -33,13 +33,18 @@ endif()
 
 enable_testing()
 
-# Step 1: host unit tests for the spinor library (float and double).
-if(EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/tests/spinor_tests.cpp)
-  add_executable(spinor_tests tests/spinor_tests.cpp)
-  target_link_libraries(spinor_tests PRIVATE wvdw)
-  target_compile_options(spinor_tests PRIVATE ${WVDW_WARNINGS})
-  add_test(NAME spinor_tests COMMAND spinor_tests)
-endif()
+# Step 1: host unit tests for the spinor library (float and double), one program per file.
+foreach(test IN ITEMS
+    complex_tests
+    spinor_tests
+    tensor2_tests
+    momentum_tests
+    wavefunctions_tests)
+  add_executable(${test} tests/${test}.cpp)
+  target_link_libraries(${test} PRIVATE wvdw)
+  target_compile_options(${test} PRIVATE ${WVDW_WARNINGS})
+  add_test(NAME ${test} COMMAND ${test})
+endforeach()
 
 # Step 2: GPU targets (added once the sources exist).
 if(WVDW_HAVE_CUDA)
