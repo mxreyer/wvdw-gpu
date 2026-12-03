@@ -548,7 +548,7 @@ void test_momtens_contract_second_random(std::mt19937& gen) {
 }
 
 template <typename T>
-void set_special_test_mom_mass(const int i, wvdw::momentum<T>& k, T& m){
+void set_special_test_mom(const int i, wvdw::momentum<T>& k){
     T eps = std::numeric_limits<T>::epsilon();
     switch (i) {
         case 0:
@@ -558,46 +558,85 @@ void set_special_test_mom_mass(const int i, wvdw::momentum<T>& k, T& m){
             k = wvdw::momentum<T>{T(0),T(0),T(0),-T(1)};
             break;
         case 2:
-            m = T(0);
-            k = wvdw::momentum<T>{T(0),T(0),T(0),T(1)};
+            k = wvdw::momentum<T>{T(0),T(0),T(0),T(0)};
             break;
         case 3:
-            m = T(0);
-            k = wvdw::momentum<T>{T(0),T(0),T(0),-T(1)};
-            break;
-        case 4:
-            k = wvdw::momentum<T>{T(0),T(0),T(0),T(0)};
-            break;
-        case 5:
-            m = T(0);
-            k = wvdw::momentum<T>{T(0),T(0),T(0),T(0)};
-            break;
-        case 6:
-            m = T(0);
-            break;
-        case 7:
             k = wvdw::momentum<T>{T(0),eps*T(1),T(0),T(1)};
             break;
-        case 8:
+        case 4:
             k = wvdw::momentum<T>{T(0),eps*T(10),T(0),T(1)};
             break;
-        case 9:
+        case 5:
             k = wvdw::momentum<T>{T(0),eps*T(100),T(0),T(1)};
             break;
-        case 10:
+        case 6:
             k = wvdw::momentum<T>{T(0),eps*T(1000),T(0),T(1)};
             break;
-        case 11:
+        case 7:
             k = wvdw::momentum<T>{T(0),eps*T(1),T(0),-T(1)};
             break;
-        case 12:
+        case 8:
             k = wvdw::momentum<T>{T(0),eps*T(10),T(0),-T(1)};
             break;
-        case 13:
+        case 9:
             k = wvdw::momentum<T>{T(0),eps*T(100),T(0),-T(1)};
             break;
-        case 14:
+        case 10:
             k = wvdw::momentum<T>{T(0),eps*T(1000),T(0),-T(1)};
+            break;
+    }
+}
+
+template <typename T>
+void set_special_test_mom_massless(const int i, wvdw::momentum<T>& k, T& m){
+    T eps = std::numeric_limits<T>::epsilon();
+    switch (i) {
+        case 11:
+            m=T(0);
+            k = wvdw::momentum<T>{T(0),T(0),T(0),T(1)};
+            break;
+        case 12:
+            m=T(0);
+            k = wvdw::momentum<T>{T(0),T(0),T(0),-T(1)};
+            break;
+        //case 13:
+        //    m=T(0);
+        //    k = wvdw::momentum<T>{T(0),T(0),T(0),T(0)};
+        //    break;
+        case 14:
+            m=T(0);
+            k = wvdw::momentum<T>{T(0),eps*T(1),T(0),T(1)};
+            break;
+        case 15:
+            m=T(0);
+            k = wvdw::momentum<T>{T(0),eps*T(10),T(0),T(1)};
+            break;
+        case 16:
+            m=T(0);
+            k = wvdw::momentum<T>{T(0),eps*T(100),T(0),T(1)};
+            break;
+        case 17:
+            m=T(0);
+            k = wvdw::momentum<T>{T(0),eps*T(1000),T(0),T(1)};
+            break;
+        case 18:
+            m=T(0);
+            k = wvdw::momentum<T>{T(0),eps*T(1),T(0),-T(1)};
+            break;
+        case 19:
+            m=T(0);
+            k = wvdw::momentum<T>{T(0),eps*T(10),T(0),-T(1)};
+            break;
+        case 20:
+            m=T(0);
+            k = wvdw::momentum<T>{T(0),eps*T(100),T(0),-T(1)};
+            break;
+        case 21:
+            m=T(0);
+            k = wvdw::momentum<T>{T(0),eps*T(1000),T(0),-T(1)};
+            break;
+        case 22:
+            m=T(0);
             break;
     }
 }
@@ -609,7 +648,8 @@ void test_momtens_eigensystem(std::mt19937& gen) {
     for (int i = 0; i < 100; ++i) {
         auto m = abs(wvdw::random_real<T>(gen));
         auto k = wvdw::random_momentum<T>(gen);
-        set_special_test_mom_mass(i, k, m);
+        set_special_test_mom(i, k);
+        set_special_test_mom_massless(i, k, m);
         k.zero=sqrt(spatnorm2(k)+m*m);
         auto kmat = vec2tensor2(k);
         auto keig = vec2eigen(k,m);
@@ -617,21 +657,22 @@ void test_momtens_eigensystem(std::mt19937& gen) {
         auto keigkap = vec2eigenkap(k,m);
         auto reskap = outer(conj(keigkap.kap1),keigkap.kap1) + outer(conj(keigkap.kap2),keigkap.kap2);
         // check decomposition of tensor, n version
-        check("momtens eigensystem n " + std::to_string(i) + " oneone",abs(res.oneone-kmat.oneone),10);
-        check("momtens eigensystem n " + std::to_string(i) + " twoone",abs(res.twoone-kmat.twoone),10);
-        check("momtens eigensystem n " + std::to_string(i) + " onetwo",abs(res.onetwo-kmat.onetwo),10);
-        check("momtens eigensystem n " + std::to_string(i) + " twotwo",abs(res.twotwo-kmat.twotwo),10);
+        check("momtens eigensystem n oneone; test " + std::to_string(i),abs(res.oneone-kmat.oneone),10);
+        check("momtens eigensystem n twoone; test " + std::to_string(i),abs(res.twoone-kmat.twoone),10);
+        check("momtens eigensystem n onetwo; test " + std::to_string(i),abs(res.onetwo-kmat.onetwo),10);
+        check("momtens eigensystem n twotwo; test " + std::to_string(i),abs(res.twotwo-kmat.twotwo),10);
         // n1 n2 checks
-        check("momtens eigensystem n " + std::to_string(i) + " n2*n1",abs(keig.n2*keig.n1-wvdw::complex<T>{T(1),T(0)}),10);
+        check("momtens eigensystem n n2*n1; test " + std::to_string(i),abs(keig.n2*keig.n1-wvdw::complex<T>{T(1),T(0)}),10);
         // lbd1 lbd2 checks
-        check("momtens eigensystem n " + std::to_string(i) + " lbd1*lbd2",abs(keig.lbd1*keig.lbd2-k*k),10);
+        check("momtens eigensystem n lbd1*lbd2; test " + std::to_string(i),abs(keig.lbd1*keig.lbd2-k*k),10);
         // check decomposition of tensor, kappa version
-        check("momtens eigensystem kap " + std::to_string(i) + "  oneone",abs(reskap.oneone-kmat.oneone),10);
-        check("momtens eigensystem kap " + std::to_string(i) + "  twoone",abs(reskap.twoone-kmat.twoone),10);
-        check("momtens eigensystem kap " + std::to_string(i) + "  onetwo",abs(reskap.onetwo-kmat.onetwo),10);
-        check("momtens eigensystem kap " + std::to_string(i) + "  twotwo",abs(reskap.twotwo-kmat.twotwo),10);
+        check("momtens eigensystem kap oneone; test " + std::to_string(i),abs(reskap.oneone-kmat.oneone),10);
+        check("momtens eigensystem kap twoone; test " + std::to_string(i),abs(reskap.twoone-kmat.twoone),10);
+        check("momtens eigensystem kap onetwo; test " + std::to_string(i),abs(reskap.onetwo-kmat.onetwo),10);
+        check("momtens eigensystem kap twotwo; test " + std::to_string(i),abs(reskap.twotwo-kmat.twotwo),10);
         // kap1 kap2 checks
-        check("momtens eigensystem kap " + std::to_string(i) + "  kap2*kap1",abs(keigkap.kap2*keigkap.kap1-wvdw::complex<T>{m,T(0)}),10);
+        check("momtens eigensystem kap  kap2*kap1; test " + std::to_string(i),
+            abs(keigkap.kap2*keigkap.kap1-wvdw::complex<T>{m,T(0)}),10);
     }
 }
 
@@ -644,7 +685,8 @@ void test_diracspinor_weyl(std::mt19937& gen) {
     for (int i = 0; i < 100; ++i) {
         auto m = abs(wvdw::random_real<T>(gen));
         auto k = wvdw::random_momentum<T>(gen);
-        set_special_test_mom_mass(i, k, m);
+        set_special_test_mom(i, k);
+        set_special_test_mom_massless(i, k, m);
         k.zero=sqrt(spatnorm2(k)+m*m);
         auto kmat = vec2tensor2(k);
         auto dirac_psi = wvdw::get_diracspinor<T,S,I>(k,m);
@@ -652,10 +694,10 @@ void test_diracspinor_weyl(std::mt19937& gen) {
         auto weqn1_rhs = T(to_int(S))*m*dirac_psi.phi;
         auto weqn2_lhs = contract_second(raise_first(raise_second(kmat)),dirac_psi.phi);
         auto weqn2_rhs = T(to_int(S))*m*dirac_psi.psi;
-        check("dirac weyl equation 1 component 1",abs(weqn1_lhs.one-weqn1_rhs.one),10);
-        check("dirac weyl equation 1 component 2",abs(weqn1_lhs.two-weqn1_rhs.two),10);
-        check("dirac weyl equation 2 component 1",abs(weqn2_lhs.one-weqn2_rhs.one),10);
-        check("dirac weyl equation 2 component 2",abs(weqn2_lhs.two-weqn2_rhs.two),10);
+        check("diracspinor weyl equation 1 component 1",abs(weqn1_lhs.one-weqn1_rhs.one),10);
+        check("diracspinor weyl equation 1 component 2",abs(weqn1_lhs.two-weqn1_rhs.two),10);
+        check("diracspinor weyl equation 2 component 1",abs(weqn2_lhs.one-weqn2_rhs.one),10);
+        check("diracspinor weyl equation 2 component 2",abs(weqn2_lhs.two-weqn2_rhs.two),10);
     }
 }
 
@@ -666,7 +708,8 @@ void test_diracspinor_normalization(std::mt19937& gen) {
     for (int i = 0; i < 100; ++i) {
         auto m = abs(wvdw::random_real<T>(gen));
         auto k = wvdw::random_momentum<T>(gen);
-        set_special_test_mom_mass(i, k, m);
+        set_special_test_mom(i, k);
+        set_special_test_mom_massless(i, k, m);
         k.zero=sqrt(spatnorm2(k)+m*m);
         std::array<wvdw::diracspinor<T>, 4> dirac_psi = {
             wvdw::get_diracspinor<T,wvdw::diracsign::p,wvdw::diracindex::one>(k,m),
@@ -683,6 +726,7 @@ void test_diracspinor_normalization(std::mt19937& gen) {
         const int sgn[4] = {+1, -1, +1, -1};
         const int idx[4] = { 1,  1,  2,  2};
         wvdw::complex<T> exp, res;
+        std::string msg;
         for (int a=0; a<4; ++a) {
             for (int b=0; b<4; ++b) {
                 // dagger version - note: we are contracting dotted with undotted -> not Lorentz-invariant!
@@ -698,11 +742,79 @@ void test_diracspinor_normalization(std::mt19937& gen) {
                       +conj(dirac_psi[a].phi.two)*dirac_psi[b].phi.two
                       +conj(dirac_psi[a].psi.one)*dirac_psi[b].psi.one
                       +conj(dirac_psi[a].psi.two)*dirac_psi[b].psi.two;
-                check("dirac spinor normalization dagger " + std::to_string(a) + " " + std::to_string(b),abs(exp - res),10);
+                msg="dirac spinor normalization dagger "
+                    + std::to_string(a) + " " + std::to_string(b) + "; test " + std::to_string(i);
+                check(msg,abs(exp-res),10);
                 // barred version
                 exp = wvdw::complex<T>{(a==b ? sgn[a]*T(2)*m : T(0)), T(0)};
                 res = contract(dirac_psibar[a].phi,dirac_psi[b].phi) + contract(dirac_psibar[a].psi,dirac_psi[b].psi);
-                check("dirac spinor normalization barred " + std::to_string(a) + " " + std::to_string(b),abs(exp - res),10);
+                msg="dirac spinor normalization barred "
+                    + std::to_string(a) + " " + std::to_string(b) + "; test " + std::to_string(i);
+                check(msg,abs(exp - res),10);
+            }
+        }
+    }
+}
+
+// polarization vector wave functions
+
+template <typename T, wvdw::polindex I, wvdw::polkin K>
+void test_polarization_kg_massless(std::mt19937& gen) {
+    using std::abs;
+    using std::sqrt;
+    using std::round;
+    for (int i = 0; i < 100; ++i) {
+        auto m = T(0);
+        auto k = wvdw::random_momentum<T>(gen);
+        set_special_test_mom_massless(i, k, m);
+        k.zero=sqrt(spatnorm2(k)+m*m);
+        auto g = wvdw::random_momentum<T>(gen);
+        auto kmat = raise_first(raise_second(vec2tensor2(k)));
+        auto kspin = vec2eigenkap(k, T(0)).kap1;
+        auto gspin = vec2eigenkap(g, T(0)).kap1;
+        auto pol = wvdw::get_polarization<T,I,K>(kspin, gspin);
+        // in the calculation of the lhs, we expect cancellations of O(|k||g|/<k*g>)
+        T kg2 = abs2(kspin*gspin);
+        T kabs2 = abs2(kspin.one)+abs2(kspin.two);
+        T gabs2 = abs2(gspin.one)+abs2(gspin.two);
+        int fac = round(T(10)*sqrt(kabs2*gabs2/kg2));
+        check("polarization kg massless "+std::to_string(i),abs(contract(kmat,pol)),fac);
+    }
+}
+
+template <typename T>
+void test_polarization_normalization_massless(std::mt19937& gen) {
+    using std::abs;
+    using std::sqrt;
+    using std::round;
+    for (int i = 0; i < 100; ++i) {
+        auto m = T(0);
+        auto k = wvdw::random_momentum<T>(gen);
+        set_special_test_mom_massless(i, k, m);
+        k.zero=sqrt(spatnorm2(k)+m*m);
+        auto g = wvdw::random_momentum<T>(gen); // gauge vector does not need to be lightlike
+        auto kspin = vec2eigenkap(k, T(0)).kap1;
+        auto gspin = vec2eigenkap(g, T(0)).kap1;
+        std::array<wvdw::polarization<T,wvdw::index::ld,wvdw::index::l>, 2> polin = {
+            wvdw::get_polarization<T,wvdw::polindex::p,wvdw::polkin::in>(kspin, gspin),
+            wvdw::get_polarization<T,wvdw::polindex::m,wvdw::polkin::in>(kspin, gspin)
+        };
+        std::array<wvdw::polarization<T,wvdw::index::ld,wvdw::index::l>, 2> polout = {
+            wvdw::get_polarization<T,wvdw::polindex::p,wvdw::polkin::out>(kspin, gspin),
+            wvdw::get_polarization<T,wvdw::polindex::m,wvdw::polkin::out>(kspin, gspin)
+        };
+        wvdw::complex<T> res;
+        // in the calculation of the norm, we expect cancellations of O(|k|^2|g|^2/<k*g>^2)
+        T kg2 = abs2(kspin*gspin);
+        T kabs2 = abs2(kspin.one)+abs2(kspin.two);
+        T gabs2 = abs2(gspin.one)+abs2(gspin.two);
+        int fac = round(T(10)*kabs2*gabs2/kg2);
+        for (int a=0; a<2; ++a) {
+            for (int b=0; b<2; ++b) {  
+                res = wvdw::complex<T>{a==b ? -T(2) : T(0),T(0)};
+                std::string msg = "polarization normalization massless "
+                    + std::to_string(a) + " " + std::to_string(b) + "; test " + std::to_string(i);
+                check(msg,abs(contract(polin[a],raise_first(raise_second(polout[b]))) - res),fac);
             }
         }
     }
@@ -871,6 +983,18 @@ int main() {
 
     test_diracspinor_normalization<float>(gen);
     test_diracspinor_normalization<double>(gen);
+
+    test_polarization_kg_massless<float,wvdw::polindex::p,wvdw::polkin::in>(gen);
+    test_polarization_kg_massless<float,wvdw::polindex::m,wvdw::polkin::in>(gen);
+    test_polarization_kg_massless<float,wvdw::polindex::p,wvdw::polkin::out>(gen);
+    test_polarization_kg_massless<float,wvdw::polindex::m,wvdw::polkin::out>(gen);
+    test_polarization_kg_massless<double,wvdw::polindex::p,wvdw::polkin::in>(gen);
+    test_polarization_kg_massless<double,wvdw::polindex::m,wvdw::polkin::in>(gen);
+    test_polarization_kg_massless<double,wvdw::polindex::p,wvdw::polkin::out>(gen);
+    test_polarization_kg_massless<double,wvdw::polindex::m,wvdw::polkin::out>(gen);
+
+    test_polarization_normalization_massless<float>(gen);
+    test_polarization_normalization_massless<double>(gen);
 
     // summarize unit tests
     std::cout << failures << " failures\n";

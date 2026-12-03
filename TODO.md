@@ -13,7 +13,7 @@ Equation numbers refer to S. Dittmaier, hep-ph/9805445 (Phys. Rev. D 59 (1998) 0
   - [x] λ₂ as m²/(k⁰+|k|), not k⁰−|k|
   - [x] n₁, n₂ without trig; k_T = 0 handled (φ = 0); stable √(|k|±k³)
 - [x] `wavefunctions.hpp`: Dirac spinors Ψ^(±)_{k,i} (3.5), Ψ̄^(±)_{k,i} (3.6), massless (3.9)
-- [ ] `wavefunctions.hpp`: photon ε_±, ε*_± for a given gauge spinor (3.20)
+- [x] `wavefunctions.hpp`: photon ε_±, ε*_± for a given gauge spinor (3.20)
 
 ### Tests (`tests/spinor_tests.cpp`): float and double; random momenta and momenta exactly along ±z
 - [x] antisymmetry ⟨φψ⟩ = −⟨ψφ⟩, ⟨φφ⟩ = 0 (2.5)
@@ -26,8 +26,8 @@ Equation numbers refer to S. Dittmaier, hep-ph/9805445 (Phys. Rev. D 59 (1998) 0
 - [x] Weyl equations (3.4) for all four Ψ^(±)_{k,i}
 - [x] normalisation Ψ†Ψ = 2k⁰δ, Ψ̄Ψ = ±2mδ (3.7)
 - [ ] ⟨φψ⟩ = m_f for the outgoing-fermion spinor pairs of (4.8)/(5.3), both helicities
-- [ ] k·ε_± = 0 (3.13)
-- [ ] ε_λ·ε*_λ′ = −δ_λλ′ (3.14)
+- [x] k·ε_± = 0 (3.13)
+- [x] ε_λ·ε*_λ′ = −δ_λλ′ (3.14)
 - [ ] ε_± changes by ∝ k_Ȧk_B under a change of gauge spinor (text after Table 1)
 - [ ] record max relative error per test in float vs double (feeds the README precision table)
 
