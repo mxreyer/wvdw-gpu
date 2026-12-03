@@ -205,9 +205,9 @@ void run_all(std::mt19937& gen) {
 
     test_momtens<T>();
 
-    test_momtens_contract_first<float>();
+    test_momtens_contract_first<T>();
     
-    test_momtens_contract_second<float>();
+    test_momtens_contract_second<T>();
 
     for (int i = 0; i < 100; ++i) {
 
