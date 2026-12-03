@@ -4,6 +4,8 @@
 #include <wvdw/index.hpp>
 #include <wvdw/complex.hpp>
 #include <wvdw/spinor.hpp>
+#include <cassert>
+#include <limits>
 
 namespace wvdw{
 
@@ -20,6 +22,18 @@ struct tensor2 {
 template <typename T, index I, index J>
 WVDW_HD tensor2<T,I,J> operator+(tensor2<T,I,J> k, tensor2<T,I,J> p) {
     return {k.oneone+p.oneone, k.twoone+p.twoone, k.onetwo+p.onetwo, k.twotwo+p.twotwo};
+}
+
+// difference of tensors
+template <typename T, index I, index J>
+WVDW_HD tensor2<T,I,J> operator-(tensor2<T,I,J> k, tensor2<T,I,J> p) {
+    return {k.oneone-p.oneone, k.twoone-p.twoone, k.onetwo-p.onetwo, k.twotwo-p.twotwo};
+}
+
+// unary minus
+template <typename T, index I, index J>
+WVDW_HD tensor2<T,I,J> operator-(tensor2<T,I,J> k) {
+    return {-k.oneone, -k.twoone, -k.onetwo, -k.twotwo};
 }
 
 // tensor product with complex
@@ -127,6 +141,24 @@ WVDW_HD spinor<T,I> contract_second(tensor2<T,I,J> k, spinor<T,M> phi) {
 template <typename T, index I, index J>
 WVDW_HD tensor2<T,I,J> outer(spinor<T,I> phi, spinor<T,J> psi) {
     return {phi.one*psi.one, phi.two*psi.one, phi.one*psi.two , phi.two*psi.two};
+}
+
+// get components by index
+template <typename T, index I, index J>
+WVDW_HD complex<T> component(tensor2<T,I,J> k, int i, int j) {
+    assert(i >= 0 && i < 2 && j >= 0 && j < 2);
+    if (i==0 && j==0){
+        return k.oneone;
+    } else if (i==1 && j==0){
+        return k.twoone;
+    } else if (i==0 && j==1){
+        return k.onetwo;
+    } else if (i==1 && j==1){
+        return k.twotwo;
+    } else {
+        const T qnan = std::numeric_limits<T>::quiet_NaN();
+        return complex<T>{qnan,qnan};
+    }
 }
 
 } // namespace wvdw
