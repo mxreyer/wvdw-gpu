@@ -64,17 +64,26 @@ void test_lowerraise(wvdw::spinor<T,I> phi) {
 }
 
 // run all tests
+// because this takes gen by value, the RN generated for float and double
+// are the same; we can compare the results of the two types one-two-one
 template <typename T, wvdw::index I>
-void run_all(std::mt19937& gen) {
+void run_all(std::mt19937 gen) {
 
     test_spinorprod_sign<T,I>();
 
     for (int i = 0; i < 100; ++i) {
 
-        auto phi = wvdw::random_spinor<T,I>(gen);
-        auto psi = wvdw::random_spinor<T,I>(gen);
-        auto xi  = wvdw::random_spinor<T,I>(gen);
-        auto eta = wvdw::random_spinor<T,I>(gen);
+        // we want the same random objects for double and float
+        // thus: prepare in double precision ...
+        auto phi_dbl = wvdw::random_spinor<double,I>(gen);
+        auto psi_dbl = wvdw::random_spinor<double,I>(gen);
+        auto xi_dbl  = wvdw::random_spinor<double,I>(gen);
+        auto eta_dbl = wvdw::random_spinor<double,I>(gen);
+        // then convert to the desired type (double/float)
+        auto phi = wvdw::from_dbl_to_type<T>(phi_dbl);
+        auto psi = wvdw::from_dbl_to_type<T>(psi_dbl);
+        auto xi  = wvdw::from_dbl_to_type<T>(xi_dbl);
+        auto eta = wvdw::from_dbl_to_type<T>(eta_dbl);
 
         test_spinorprod_antisymm<T,I>(phi,psi);
 

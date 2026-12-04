@@ -93,6 +93,31 @@ momentum<T> random_momentum(std::mt19937& gen) {
     return {zero, one, two, three};
 }
 
+// convert complex from double to T
+template <typename T>
+complex<T> from_dbl_to_type(complex<double> z) {
+    return {T(z.re), T(z.im)};
+}
+
+// convert momentum from double to T
+template <typename T>
+momentum<T> from_dbl_to_type(momentum<double> k) {
+    return {T(k.zero), T(k.one), T(k.two), T(k.three)};
+}
+
+// convert spinor from double to T
+template <typename T, index I>
+spinor<T, I> from_dbl_to_type(spinor<double, I> phi) {
+    return {from_dbl_to_type<T>(phi.one), from_dbl_to_type<T>(phi.two)};
+}
+
+// convert tensor from double to T
+template <typename T, index I, index J>
+tensor<T, I, J> from_dbl_to_type(tensor<double, I, J> k) {
+    return {from_dbl_to_type<T>(k.oneone), from_dbl_to_type<T>(k.twoone),
+            from_dbl_to_type<T>(k.onetwo), from_dbl_to_type<T>(k.twotwo)};
+}
+
 } // namespace wvdw
 
 // failure counter, per test file (inline)

@@ -64,12 +64,18 @@ void test_raiselower_all(wvdw::tensor<T,I,J> k) {
 }
 
 // run all tests
+// because this takes gen by value, the RN generated for float and double
+// are the same; we can compare the results of the two types one-two-one
 template <typename T, wvdw::index I, wvdw::index J>
 void run_all(std::mt19937& gen) {
 
     for (int i = 0; i < 100; ++i) {
 
-        auto k = wvdw::random_tensor<T,I,J>(gen);
+        // we want the same random objects for double and float
+        // thus: prepare in double precision ...
+        auto k_dbl = wvdw::random_tensor<double,I,J>(gen);
+        // then convert to the desired type (double/float)
+        auto k = wvdw::from_dbl_to_type<T>(k_dbl);
         
         test_dotdot<T,I,J>(k);
 

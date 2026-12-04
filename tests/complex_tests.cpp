@@ -47,14 +47,22 @@ void test_unary_minus(wvdw::complex<T> a) {
 }
 
 // run all tests
+// because this takes gen by value, the RN generated for float and double
+// are the same; we can compare the results of the two types one-two-one
 template <typename T>
-void run_all(std::mt19937& gen) {
+void run_all(std::mt19937 gen) {
     
     for (int i = 0; i < 100; ++i) {
 
-        auto a = wvdw::random_complex<T>(gen);
-        auto b = wvdw::random_complex<T>(gen);
-        T r = wvdw::random_real<T>(gen);
+        // we want the same random objects for double and float
+        // thus: prepare in double precision ...
+        auto a_dbl = wvdw::random_complex<double>(gen);
+        auto b_dbl = wvdw::random_complex<double>(gen);
+        T r_dbl = wvdw::random_real<double>(gen);
+        // then convert to the desired type (double/float)
+        auto a = wvdw::from_dbl_to_type<T>(a_dbl);
+        auto b = wvdw::from_dbl_to_type<T>(b_dbl);
+        T r = T(r_dbl);
 
         test_complex_commutes<T>(a,b);
 

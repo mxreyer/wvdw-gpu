@@ -196,8 +196,10 @@ void test_momtens_eigensystem(wvdw::momentum<T> k, T m) {
 }
 
 // run all tests
+// because this takes gen by value, the RN generated for float and double
+// are the same; we can compare the results of the two types one-two-one
 template <typename T>
-void run_all(std::mt19937& gen) {
+void run_all(std::mt19937 gen) {
     
     test_unit_products<T>();
 
@@ -211,11 +213,19 @@ void run_all(std::mt19937& gen) {
 
     for (int i = 0; i < 100; ++i) {
 
-        auto a = wvdw::random_real<T>(gen);
-        auto m = abs(wvdw::random_real<T>(gen));
-        auto k = wvdw::random_momentum<T>(gen);
-        k.zero=sqrt(spatnorm2(k)+m*m);
-        auto p = wvdw::random_momentum<T>(gen);
+        // we want the same random objects for double and float
+        // thus: prepare in double precision ...
+        auto a_dbl = wvdw::random_real<double>(gen);
+        auto m_dbl = abs(wvdw::random_real<double>(gen));
+        auto k_dbl = wvdw::random_momentum<double>(gen);
+        auto p_dbl = wvdw::random_momentum<double>(gen);
+        k_dbl.zero=sqrt(spatnorm2(k_dbl)+m_dbl*m_dbl);
+        // then convert to the desired type (double/float)
+        T a = T(a_dbl);
+        T m = T(m_dbl);
+        auto k = wvdw::from_dbl_to_type<T>(k_dbl);
+        auto p = wvdw::from_dbl_to_type<T>(p_dbl);
+        // define special cases
         set_special_test_mom(i, k, m);
         set_special_test_mom_massless(i, k, m);
 

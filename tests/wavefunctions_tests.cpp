@@ -153,15 +153,23 @@ void test_polarization_gaugeshift_massless(wvdw::momentum<T> k, wvdw::momentum<T
 }
 
 // run all tests
+// because this takes gen by value, the RN generated for float and double
+// are the same; we can compare the results of the two types one-two-one
 template <typename T>
-void run_all(std::mt19937& gen) {
+void run_all(std::mt19937 gen) {
 
     // massive + massless tests
     for (int i = 0; i < 100; ++i) {
 
-        auto m = abs(wvdw::random_real<T>(gen));
-        auto k = wvdw::random_momentum<T>(gen);
-        k.zero=sqrt(spatnorm2(k)+m*m);
+        // we want the same random objects for double and float
+        // thus: prepare in double precision ...
+        auto m_dbl = abs(wvdw::random_real<double>(gen));
+        auto k_dbl = wvdw::random_momentum<double>(gen);
+        k_dbl.zero=sqrt(spatnorm2(k_dbl)+m_dbl*m_dbl);
+        // then convert to the desired type (double/float)
+        T m = T(m_dbl);
+        auto k = wvdw::from_dbl_to_type<T>(k_dbl);
+        // define special cases
         set_special_test_mom(i, k, m);
         set_special_test_mom_massless(i, k, m);
 
@@ -179,12 +187,20 @@ void run_all(std::mt19937& gen) {
     // massless only tests
     for (int i = 0; i < 100; ++i) {
 
-        auto m = T(0);
-        auto k = wvdw::random_momentum<T>(gen);
-        k.zero=sqrt(spatnorm2(k)+m*m);
+        // we want the same random objects for double and float
+        // thus: prepare in double precision ...
+        auto m_dbl = 0.;
+        auto k_dbl = wvdw::random_momentum<double>(gen);
+        k_dbl.zero=sqrt(spatnorm2(k_dbl)+m_dbl*m_dbl);
+        auto g1_dbl = wvdw::random_momentum<double>(gen);
+        auto g2_dbl = wvdw::random_momentum<double>(gen);
+        // then convert to the desired type (double/float)
+        T m = T(m_dbl);
+        auto k  = wvdw::from_dbl_to_type<T>(k_dbl);
+        auto g1 = wvdw::from_dbl_to_type<T>(g1_dbl);
+        auto g2 = wvdw::from_dbl_to_type<T>(g2_dbl);
+        // define special cases
         set_special_test_mom_massless(i, k, m);
-        auto g1 = wvdw::random_momentum<T>(gen);
-        auto g2 = wvdw::random_momentum<T>(gen);
 
         test_polarization_kg_massless<T,wvdw::polindex::p,wvdw::polkin::in>(k,g1);
         test_polarization_kg_massless<T,wvdw::polindex::m,wvdw::polkin::in>(k,g1);
