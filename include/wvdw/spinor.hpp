@@ -21,6 +21,12 @@ WVDW_HD spinor<T, dot_ind(I)> conj(spinor<T,I> phi) {
     return {conj(phi.one), conj(phi.two)};
 }
 
+// unary minus
+template <typename T, index I>
+WVDW_HD spinor<T, I> operator-(spinor<T,I> phi) {
+    return {-phi.one, -phi.two};
+}
+
 // raise index
 template <typename T, index I>
 WVDW_HD spinor<T, raise_ind(I)> raise(spinor<T,I> phi) {

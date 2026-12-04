@@ -1,0 +1,159 @@
+// procs/aa_ffbar.hpp
+#pragma once
+
+#include <wvdw/config.hpp>
+#include <wvdw/index.hpp>
+#include <wvdw/complex.hpp>
+#include <cmath>
+
+/****************************************************/
+/* amplitude                                        */
+/****************************************************/
+
+// arguments are weyl spinors
+template <typename T, wvdw::polindex P1, wvdw::polindex P2, wvdw::polindex P3, wvdw::polindex P4>
+WVDW_HD wvdw::complex<T> amp(wvdw::spinor<T,wvdw::index::l> k1, wvdw::spinor<T,wvdw::index::l> k2,
+                             wvdw::eigenkappas<T> kaps, wvdw::eigenkappas<T> kapsp,
+                             T pk1, T pk2, T mf, T Qf, T e) {
+
+    // common prefactor
+    auto pref = Qf*Qf*e*e/T(2)/pk1/pk2;
+
+    // fermion-helicity dependent assignment of phi/psi to kap1/kap2
+
+    wvdw::spinor<T,wvdw::index::l> phi, psi;
+    // sig=+
+    if constexpr (P3 == wvdw::polindex::p) {
+        phi =  kaps.kap1;
+        psi = -kaps.kap2;
+    }
+    // sig=-
+    else if constexpr (P3 == wvdw::polindex::m) {
+        phi =  kaps.kap2;
+        psi =  kaps.kap1;
+    }
+    // sig=0 -> not allowed
+    else {
+        return T(0);
+    }
+
+    wvdw::spinor<T,wvdw::index::l> phip, psip;
+    // sigp=+
+    if constexpr (P4 == wvdw::polindex::p) {
+        phip = -kapsp.kap2;
+        psip =  kapsp.kap1;
+    }
+    // sigp=-
+    else if constexpr (P4 == wvdw::polindex::m) {
+        phip =  kapsp.kap1;
+        psip =  kapsp.kap2;
+    }
+    // sigp=0 -> not allowed
+    else {
+        return T(0);
+    }
+
+    // photon-helicity dependent amplitude formulas
+
+    // lbd1=+, lbd2=+
+    if constexpr (P1 == wvdw::polindex::p && P2 == wvdw::polindex::p) {
+        auto k1k2 = k1*k2;
+        return pref * mf * k1k2 * k1k2 * conj(phi*psip);
+    }
+    // lbd1=-, lbd2=-
+    else if constexpr (P1 == wvdw::polindex::m && P2 == wvdw::polindex::m) {
+        auto k1k2 = k1*k2;
+        return pref * mf * conj(k1k2*k1k2) * phip*psi;
+    }
+    // lbd1=+, lbd2=-
+    else if constexpr (P1 == wvdw::polindex::p && P2 == wvdw::polindex::m) {
+        auto k2Pk1 = conj(k2*kaps.kap1) * k1*kaps.kap1 + conj(k2*kaps.kap2) * k1*kaps.kap2;
+        return - pref * k2Pk1 * (k1*phip * conj(k2*phi) + k1*psi * conj(k2*psip));
+    }
+    // lbd1=-, lbd2=+
+    else if constexpr (P1 == wvdw::polindex::m && P2 == wvdw::polindex::p) {
+        auto k1Pk2 = conj(k1*kaps.kap1) * k2*kaps.kap1 + conj(k1*kaps.kap2) * k2*kaps.kap2;
+        return - pref * k1Pk2 * (k2*phip * conj(k1*phi) + k2*psi * conj(k1*psip));
+    }
+    // lbd1=0 or lbd2=0 -> not allowed
+    else {
+        return T(0);
+    }
+}
+
+// wrapper: arguments are momenta
+template <typename T, wvdw::polindex P1, wvdw::polindex P2, wvdw::polindex P3, wvdw::polindex P4>
+WVDW_HD wvdw::complex<T> amp(wvdw::momentum<T> k1mu, wvdw::momentum<T> k2mu,
+                             wvdw::momentum<T> pmu, wvdw::momentum<T> ppmu,
+                             T mf, T Qf, T e) {
+    T pk1 = pmu*k1mu;
+    T pk2 = pmu*k2mu;
+    auto k1    = vec2eigenkap(k1mu,T(0)).kap1;
+    auto k2    = vec2eigenkap(k2mu,T(0)).kap1;
+    auto kaps  = vec2eigenkap(pmu,mf);
+    auto kapsp = vec2eigenkap(ppmu,mf);
+    return amp<T,P1,P2,P3,P4>(k1, k2, kaps, kapsp, pk1, pk2, mf, Qf, e);
+}
+
+/****************************************************/
+/* squared ME2, open polarizations                  */
+/****************************************************/
+
+
+// arguments are weyl spinors
+template <typename T, wvdw::polindex P1, wvdw::polindex P2, wvdw::polindex P3, wvdw::polindex P4>
+WVDW_HD T me2(wvdw::spinor<T,wvdw::index::l> k1, wvdw::spinor<T,wvdw::index::l> k2,
+              wvdw::eigenkappas<T> kaps, wvdw::eigenkappas<T> kapsp,
+              T pk1, T pk2, T mf, T Qf, T e) {
+
+    return abs2(amp<T,P1,P2,P3,P4>(k1, k2, kaps, kapsp, pk1, pk2, mf, Qf, e));
+
+}
+
+/****************************************************/
+/* squared ME2, is polarizations summed             */
+/****************************************************/
+
+// arguments are weyl spinors
+template <typename T, wvdw::polindex P3, wvdw::polindex P4>
+WVDW_HD T me2_ss_is(wvdw::spinor<T,wvdw::index::l> k1, wvdw::spinor<T,wvdw::index::l> k2,
+                    wvdw::eigenkappas<T> kaps, wvdw::eigenkappas<T> kapsp,
+                    T pk1, T pk2, T mf, T Qf, T e) {
+
+    T res = me2<T,wvdw::polindex::p, wvdw::polindex::p, P3, P4>(k1, k2, kaps, kapsp, pk1, pk2, mf, Qf, e)
+          + me2<T,wvdw::polindex::p, wvdw::polindex::m, P3, P4>(k1, k2, kaps, kapsp, pk1, pk2, mf, Qf, e)
+          + me2<T,wvdw::polindex::m, wvdw::polindex::p, P3, P4>(k1, k2, kaps, kapsp, pk1, pk2, mf, Qf, e)
+          + me2<T,wvdw::polindex::m, wvdw::polindex::m, P3, P4>(k1, k2, kaps, kapsp, pk1, pk2, mf, Qf, e);
+ 
+    return res/T(4);
+}
+
+/****************************************************/
+/* squared ME2, is/fs polarizations summed/averaged */
+/****************************************************/
+
+// arguments are weyl spinors
+template <typename T>
+WVDW_HD T me2_ss(wvdw::spinor<T,wvdw::index::l> k1, wvdw::spinor<T,wvdw::index::l> k2,
+                 wvdw::eigenkappas<T> kaps, wvdw::eigenkappas<T> kapsp,
+                 T pk1, T pk2, T mf, T Qf, T e) {
+
+    return me2_ss_is<T,wvdw::polindex::p,wvdw::polindex::p>(k1, k2, kaps, kapsp, pk1, pk2, mf, Qf, e)
+         + me2_ss_is<T,wvdw::polindex::p,wvdw::polindex::m>(k1, k2, kaps, kapsp, pk1, pk2, mf, Qf, e)
+         + me2_ss_is<T,wvdw::polindex::m,wvdw::polindex::p>(k1, k2, kaps, kapsp, pk1, pk2, mf, Qf, e)
+         + me2_ss_is<T,wvdw::polindex::m,wvdw::polindex::m>(k1, k2, kaps, kapsp, pk1, pk2, mf, Qf, e);
+}
+
+// wrapper: arguments are momenta
+template <typename T>
+WVDW_HD T me2_ss(wvdw::momentum<T> k1mu, wvdw::momentum<T> k2mu,
+                 wvdw::momentum<T> pmu, wvdw::momentum<T> ppmu,
+                 T mf, T Qf, T e) {
+    T pk1 = pmu*k1mu;
+    T pk2 = pmu*k2mu;
+    auto k1    = vec2eigenkap(k1mu,T(0)).kap1;
+    auto k2    = vec2eigenkap(k2mu,T(0)).kap1;
+    auto kaps  = vec2eigenkap(pmu,mf);
+    auto kapsp = vec2eigenkap(ppmu,mf);
+    return me2_ss<T>(k1, k2, kaps, kapsp, pk1, pk2, mf, Qf, e);
+}

@@ -118,6 +118,22 @@ tensor<T, I, J> from_dbl_to_type(tensor<double, I, J> k) {
             from_dbl_to_type<T>(k.onetwo), from_dbl_to_type<T>(k.twotwo)};
 }
 
+// convert eigenkappas from double to T
+template <typename T>
+eigenkappas<T> from_dbl_to_type(eigenkappas<double> kaps) {
+    return {from_dbl_to_type<T>(kaps.kap1), from_dbl_to_type<T>(kaps.kap2)};
+}
+
+// rotate momentum around 3-axis
+template <typename T>
+WVDW_HD momentum<T> rotate3(momentum<T> k, T phi) {
+    using std::sin;
+    using std::cos;
+    T sph = sin(phi);
+    T cph = cos(phi);
+    return {k.zero, cph*k.one + sph*k.two, cph*k.two - sph*k.one, k.three};
+}
+
 } // namespace wvdw
 
 // failure counter, per test file (inline)
@@ -242,7 +258,7 @@ void set_special_test_mom(const int i, wvdw::momentum<T>& k, T& m){
     }
 }
 
-// overwrite random test momentum/mass i with special test case (massive)
+// overwrite random test momentum/mass i with special test case (massless)
 template <typename T>
 void set_special_test_mom_massless(const int i, wvdw::momentum<T>& k, T& m){
     T eps = std::numeric_limits<T>::epsilon();
@@ -307,6 +323,66 @@ void set_special_test_mom_massless(const int i, wvdw::momentum<T>& k, T& m){
             m=T(0);
             // k remains random
             k.zero=sqrt(spatnorm2(k)+m*m);
+            break;
+    }
+}
+
+// overwrite random 2-body ps parameters i with special test case
+template <typename T>
+void set_special_test_psparam(const int i, T& sqrts, T& m, T& cth){
+    T eps = std::numeric_limits<T>::epsilon();
+    switch (i) {
+        case 0:
+            // very high energy
+            sqrts=T(1000000);
+            break;
+        case 1:
+            // just above threshold
+            m = sqrts/T(2)-eps*T(10);
+            break;
+        case 2:
+            // just above threshold
+            m = sqrts/T(2)-eps*T(100);
+            break;
+        case 3:
+            // just above threshold
+            m = sqrts/T(2)-eps*T(1000);
+            break;
+        case 4:
+            // p close to beam axis 2
+            cth = T(1)-eps*T(10);
+            break;
+        case 5:
+            // p close to beam axis 2
+            cth = T(1)-eps*T(100);
+            break;
+        case 6:
+            // p close to beam axis 2
+            cth = T(1)-eps*T(1000);
+            break;
+        case 7:
+            // p close to beam axis 1
+            cth = -T(1)+eps*T(10);
+            break;
+        case 8:
+            // p close to beam axis 1
+            cth = -T(1)+eps*T(100);
+            break;
+        case 9:
+            // p close to beam axis 1
+            cth = -T(1)+eps*T(1000);
+            break;
+        case 10:
+            // tiny mass
+            m = eps*T(10);
+            break;
+        case 11:
+            // tiny mass
+            m = eps*T(100);
+            break;
+        case 12:
+            // tiny mass
+            m = eps*T(1000);
             break;
     }
 }

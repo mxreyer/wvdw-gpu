@@ -30,6 +30,18 @@ WVDW_HD constexpr int to_int(diracsign ds) {
     }
 }
 
+// flip polindex
+WVDW_HD constexpr polindex flip(polindex p) {
+   switch (p) {
+        case polindex::p:
+            return polindex::m;
+        case polindex::m:
+            return polindex::p;
+        case polindex::l:
+            return polindex::l;
+    }
+}
+
 // dirac spinor
 template <typename T>
 struct diracspinor {
