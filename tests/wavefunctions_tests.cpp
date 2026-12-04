@@ -76,6 +76,7 @@ void test_diracspinor_mf(wvdw::momentum<T> k, T m) {
     auto dirac_psibar_plstwo = wvdw::get_diracspinorbar<T,wvdw::diracsign::p,wvdw::diracindex::two>(k,m);
     auto dirac_psi_minone    = wvdw::get_diracspinor   <T,wvdw::diracsign::m,wvdw::diracindex::one>(k,m);
     auto dirac_psi_mintwo    = wvdw::get_diracspinor   <T,wvdw::diracsign::m,wvdw::diracindex::two>(k,m);
+    // (4.8), (4.13): <phi,psi> = +m_f for the first pair, −m_f for the second pair
     check("<phi,psi>=+-mf","psibar+1",abs(contract(dirac_psibar_plsone.phi,conj(dirac_psibar_plsone.psi)) - wvdw::complex<T>{m,T(0)}),10);
     check("<phi,psi>=+-mf","psibar+2",abs(contract(dirac_psibar_plstwo.phi,conj(dirac_psibar_plstwo.psi)) - wvdw::complex<T>{m,T(0)}),10);
     check("<phi,psi>=+-mf","psi-1",   abs(contract(dirac_psi_minone.phi,   conj(dirac_psi_minone.psi))    + wvdw::complex<T>{m,T(0)}),10);
