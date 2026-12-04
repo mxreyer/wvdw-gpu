@@ -67,7 +67,7 @@ void test_raiselower_all(wvdw::tensor<T,I,J> k) {
 // because this takes gen by value, the RN generated for float and double
 // are the same; we can compare the results of the two types one-two-one
 template <typename T, wvdw::index I, wvdw::index J>
-void run_all(std::mt19937& gen) {
+void run_all(std::mt19937 gen) {
 
     for (int i = 0; i < 100; ++i) {
 
