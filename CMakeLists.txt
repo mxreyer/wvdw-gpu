@@ -24,6 +24,8 @@ endif()
 
 add_library(wvdw INTERFACE)
 target_include_directories(wvdw INTERFACE ${CMAKE_CURRENT_SOURCE_DIR}/include)
+add_library(mcps INTERFACE)
+target_include_directories(mcps INTERFACE ${CMAKE_CURRENT_SOURCE_DIR}/include)
 add_library(wvdw_procs INTERFACE)
 target_include_directories(wvdw_procs INTERFACE ${CMAKE_CURRENT_SOURCE_DIR})
 target_link_libraries(wvdw_procs INTERFACE wvdw)
@@ -43,6 +45,8 @@ foreach(test IN ITEMS
     tensor_tests
     momentum_tests
     wavefunctions_tests
+    twobody_tests
+    montecarlo_tests
     aa_ffbar_tests)
   add_executable(${test} tests/${test}.cpp)
   target_link_libraries(${test} PRIVATE wvdw)

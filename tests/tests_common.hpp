@@ -329,7 +329,7 @@ void set_special_test_mom_massless(const int i, wvdw::momentum<T>& k, T& m){
 
 // overwrite random 2-body ps parameters i with special test case
 template <typename T>
-void set_special_test_psparam(const int i, T& sqrts, T& m, T& cth){
+void set_special_test_psparam(const int i, T& sqrts, T& m1, T& m2, T& cth){
     T eps = std::numeric_limits<T>::epsilon();
     switch (i) {
         case 0:
@@ -338,15 +338,15 @@ void set_special_test_psparam(const int i, T& sqrts, T& m, T& cth){
             break;
         case 1:
             // just above threshold
-            m = sqrts/T(2)-eps*T(10);
+            m1 = m2 = sqrts/T(2)-eps*T(10);
             break;
         case 2:
             // just above threshold
-            m = sqrts/T(2)-eps*T(100);
+            m1 = m2 = sqrts/T(2)-eps*T(100);
             break;
         case 3:
             // just above threshold
-            m = sqrts/T(2)-eps*T(1000);
+            m1 = m2 = sqrts/T(2)-eps*T(1000);
             break;
         case 4:
             // p close to beam axis 2
@@ -374,15 +374,15 @@ void set_special_test_psparam(const int i, T& sqrts, T& m, T& cth){
             break;
         case 10:
             // tiny mass
-            m = eps*T(10);
+            m1 = m2 = eps*T(10);
             break;
         case 11:
             // tiny mass
-            m = eps*T(100);
+            m1 = m2 = eps*T(100);
             break;
         case 12:
             // tiny mass
-            m = eps*T(1000);
+            m1 = m2 = eps*T(1000);
             break;
     }
 }

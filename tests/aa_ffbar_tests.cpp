@@ -4,6 +4,7 @@
 #include <wvdw/spinor.hpp>
 #include <wvdw/momentum.hpp>
 #include <wvdw/wavefunctions.hpp>
+#include <mcps/twobody.hpp>
 #include <procs/aa_ffbar.hpp>
 
 //template <typename T>
@@ -72,33 +73,6 @@ void test_rotation(wvdw::momentum<T> k1mu, wvdw::momentum<T> k2mu,
     check("rotation", "", abs(res1-res2)/denom,20);
 }
 
-//template <typename T>
-//void test_() {
-//    check("", "", abs(),10);
-//    auto resme2ss = me2_ss<double>(k1, k2, kaps, kapsp, pmu*k1mu, pmu*k2mu, mf, Qf, e);
-//    std::cout << resme2ss << std::endl;
-//}
-
-template <typename T>
-void set_momenta(wvdw::momentum<T>& k1mu, wvdw::momentum<T>& k2mu, wvdw::momentum<T>& pmu, wvdw::momentum<T>& ppmu, T sqrts, T phi, T cth, T mf){
-    using std::sin;
-    using std::cos;
-    using std::max;
-
-    T E    = sqrts/T(2);
-    T b2   = max(T(1)-T(4)*mf*mf/sqrts/sqrts, T(0));
-    T b    = sqrt(b2);
-    T sph  = sin(phi);
-    T cph  = cos(phi);
-    T sth2 = max(T(1)-cth*cth, T(0));
-    T sth  = sqrt(sth2);
-
-    k1mu = E * wvdw::momentum<T>{1., 0., 0.,  1.};
-    k2mu = E * wvdw::momentum<T>{1., 0., 0., -1.};
-    pmu  = E * wvdw::momentum<T>{1.,  b*sth*cph,  b*sth*sph,  b*cth};
-    ppmu = E * wvdw::momentum<T>{1., -b*sth*cph, -b*sth*sph, -b*cth};
-}
-
 // run all tests
 // because this takes gen by value, the RN generated for float and double
 // are the same; we can compare the results of the two types one-two-one
@@ -125,12 +99,13 @@ void run_all(std::mt19937 gen) {
         auto phirot = T(phirot_dbl);
         auto cth    = T(cth_dbl);
         // special cases
-        set_special_test_psparam(i, sqrts, mf, cth);
-
+        T mtmp(0);
+        set_special_test_psparam(i, sqrts, mf, mtmp, cth);
 
         // compute momenta and spinors
         wvdw::momentum<T> k1mu, k2mu, pmu, ppmu;
-        set_momenta<T>(k1mu, k2mu, pmu, ppmu, sqrts, phi, cth, mf);
+        mcps::set_is_momenta<T>(k1mu, k2mu, sqrts);
+        mcps::set_fs_momenta<T>(pmu, ppmu, mf, mf, sqrts, phi, cth);
 
         test_lit_me2 <T>(k1mu, k2mu, pmu, ppmu, mf, Qf, e);
 
