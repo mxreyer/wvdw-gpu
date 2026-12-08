@@ -53,25 +53,19 @@ WVDW_HD T set_fs_momenta(wvdw::momentum<T>& p1mu, wvdw::momentum<T>& p2mu,
     return T(4)*T(M_PI)*weight;
 }
 
-// set random two-body PS momenta from a random seed and event index
-template <typename T>
-WVDW_HD T set_fs_momenta(wvdw::momentum<T>& p1mu, wvdw::momentum<T>& p2mu,
-                         T m1, T m2, T sqrts, long long seed, long long event_index) {
-
-    auto uniform_vars = uniform_random_vars<T, 2>(seed, event_index);
-    T weight = set_fs_momenta(p1mu, p2mu, m1, m2, sqrts, uniform_vars);
-
-    // return the jacobian as weight
-    return weight;
-}
-
+// helper that creates a function that
+// - takes a random seed
+// - creates a random PS point
+// - returns a PS weight times integrand value
+// for use in mcint
 template <typename T, typename F>
 auto mk_event_weight_function(F integrand, T m1, T m2, T sqrts, long long seed) {
 
     auto event_weight = [sqrts, m1, m2, seed, integrand](long long i) {
         wvdw::momentum<T> k1mu, k2mu, pmu, ppmu;
+        auto uniform_vars = uniform_random_vars<T, 2>(seed, i);
         set_is_momenta<T>(k1mu, k2mu, sqrts);
-        T weight = mcps::set_fs_momenta<T>(pmu, ppmu, m1, m2, sqrts, seed, i);
+        T weight = set_fs_momenta<T>(pmu, ppmu, m1, m2, sqrts, uniform_vars);
         return weight*integrand(k1mu, k2mu, pmu, ppmu);
     };
 
