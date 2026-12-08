@@ -148,38 +148,38 @@ void set_special_test_psparam(const int i, T& sqrts, T& m1, T& m2, T& cth) {
             break;
         case 1:
             // just above threshold
-            m1 = m2 = sqrts/T(2) - eps*T(10);
+            m1 = m2 = sqrts*(T(0.5) - eps*T(10));
             break;
         case 2:
             // just above threshold
-            m1 = m2 = sqrts/T(2) - eps*T(100);
+            m1 = m2 = sqrts*(T(0.5) - eps*T(100));
             break;
         case 3:
             // just above threshold
-            m1 = m2 = sqrts/T(2) - eps*T(1000);
+            m1 = m2 = sqrts*(T(0.5) - eps*T(1000));
             break;
         case 4:
-            // p close to beam axis 2
+            // p close to beam axis 1
             cth = T(1) - eps*T(10);
             break;
         case 5:
-            // p close to beam axis 2
+            // p close to beam axis 1
             cth = T(1) - eps*T(100);
             break;
         case 6:
-            // p close to beam axis 2
+            // p close to beam axis 1
             cth = T(1) - eps*T(1000);
             break;
         case 7:
-            // p close to beam axis 1
+            // p close to beam axis 2
             cth = -T(1) + eps*T(10);
             break;
         case 8:
-            // p close to beam axis 1
+            // p close to beam axis 2
             cth = -T(1) + eps*T(100);
             break;
         case 9:
-            // p close to beam axis 1
+            // p close to beam axis 2
             cth = -T(1) + eps*T(1000);
             break;
         case 10:

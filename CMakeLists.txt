@@ -38,7 +38,7 @@ endif()
 
 enable_testing()
 
-# Step 1: host unit tests for the spinor library (float and double), one program per file.
+# Step 1: host unit tests (float and double), one program per file.
 foreach(test IN ITEMS
     complex_tests
     spinor_tests

@@ -128,7 +128,7 @@ void run_all(std::mt19937 gen) {
         T mtmp(0);
         set_special_test_psparam(i, sqrts, mf, mtmp, cth);
 
-        // compute momenta and spinors
+        // compute momenta
         wvdw::momentum<T> k1mu, k2mu, pmu, ppmu;
         mcps::set_is_momenta<T>(k1mu, k2mu, sqrts);
         mcps::set_fs_momenta<T>(pmu, ppmu, mf, mf, sqrts, phi, cth);

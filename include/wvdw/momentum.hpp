@@ -112,14 +112,14 @@ WVDW_HD eigensystem<T> vec2eigen(momentum<T> k, T m) {
     if (kT > eps*kabs) {
         e_iphi = complex<T>{k.one/kT, k.two/kT};
     }
-    // if k3~|k|, 1-costh = (|k| - k3)/|k| subtracts two ~equal numbers -> rewrite when k>=0
+    // if k3~|k|, 1-costh = (|k| - k3)/|k| subtracts two ~equal numbers -> rewrite when k3>=0
     T omcosth(0);
     if (k.three >= T(0)) {
         omcosth = (kT*kT)/kabs/(kabs + k.three);
     } else {
         omcosth = (kabs - k.three)/kabs;
     }
-    // if -k3~|k|, 1+costh = (|k| + k3)/|k| subtracts two ~equal numbers -> rewrite when k<0
+    // if -k3~|k|, 1+costh = (|k| + k3)/|k| subtracts two ~equal numbers -> rewrite when k3<0
     T opcosth(0);
     if (k.three < T(0)) {
         opcosth = (kT*kT)/kabs/(kabs - k.three);
@@ -138,7 +138,7 @@ WVDW_HD eigensystem<T> vec2eigen(momentum<T> k, T m) {
     return {lbd1, lbd2, n1, n2};
 }
 
-// build eigensystem of wvdw tensor, normalized kappa version
+// build eigensystem of wvdw tensor, kappa version
 template <typename T>
 WVDW_HD eigenkappas<T> vec2eigenkap(momentum<T> k, T m) {
     using std::sqrt;

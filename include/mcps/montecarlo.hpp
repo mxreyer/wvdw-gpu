@@ -58,14 +58,14 @@ WVDW_HD T var(mcres<T> res) {
     return max(meanw2(res) - mu*mu, T(0));
 }
 
-// compute the variance of the _sum_ of all mc weights in the accumulator
+// compute the variance of the _mean_ of all mc weights in the accumulator
 template <typename T>
 WVDW_HD T err2(mcres<T> res) {
     if (res.npts < 2) return std::numeric_limits<T>::quiet_NaN();
     return var(res)/T(res.npts - 1);
 }
 
-// compute the error of the _sum_ of all mc weights in the accumulator
+// compute the error of the _mean_ of all mc weights in the accumulator
 template <typename T>
 WVDW_HD T err(mcres<T> res) {
     using std::sqrt;

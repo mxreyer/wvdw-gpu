@@ -61,6 +61,7 @@ WVDW_HD T set_fs_momenta(wvdw::momentum<T>& p1mu, wvdw::momentum<T>& p2mu,
     auto uniform_vars = uniform_random_vars<T, 2>(seed, event_index);
     T weight = set_fs_momenta(p1mu, p2mu, m1, m2, sqrts, uniform_vars);
 
+    // return the jacobian as weight
     return weight;
 }
 
@@ -74,7 +75,6 @@ auto mk_event_weight_function(F integrand, T m1, T m2, T sqrts, long long seed) 
         return weight*integrand(k1mu, k2mu, pmu, ppmu);
     };
 
-    // return the jacobian as weight
     return event_weight;
 }
 

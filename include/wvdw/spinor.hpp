@@ -53,25 +53,25 @@ WVDW_HD complex<T> operator*(spinor<T, I> phi, spinor<T, I> psi) {
     return phi.one*psi.two - phi.two*psi.one;
 }
 
-// multiply spinor product with complex from left
+// multiply spinor with complex from left
 template <typename T, index I>
 WVDW_HD spinor<T, I> operator*(complex<T> z, spinor<T, I> phi) {
     return {z*phi.one, z*phi.two};
 }
 
-// multiply spinor product with complex from right
+// multiply spinor with complex from right
 template <typename T, index I>
 WVDW_HD spinor<T, I> operator*(spinor<T, I> phi, complex<T> z) {
     return {phi.one*z, phi.two*z};
 }
 
-// multiply spinor product with real from left
+// multiply spinor with real from left
 template <typename T, index I>
 WVDW_HD spinor<T, I> operator*(T r, spinor<T, I> phi) {
     return {r*phi.one, r*phi.two};
 }
 
-// multiply spinor product with real from right
+// multiply spinor with real from right
 template <typename T, index I>
 WVDW_HD spinor<T, I> operator*(spinor<T, I> phi, T r) {
     return {phi.one*r, phi.two*r};

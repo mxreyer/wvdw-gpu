@@ -178,21 +178,21 @@ void test_momtens_eigensystem(wvdw::momentum<T> k, T m) {
     auto res = keig.lbd1*outer(conj(keig.n1), keig.n1) + keig.lbd2*outer(conj(keig.n2), keig.n2);
     auto keigkap = vec2eigenkap(k, m);
     auto reskap = outer(conj(keigkap.kap1), keigkap.kap1) + outer(conj(keigkap.kap2), keigkap.kap2);
-    // check_precision decomposition of tensor, n version
+    // check decomposition of tensor, n version
     check_precision("momtens eigensystem", "n, cpt oneone", abs(res.oneone - kmat.oneone), 10);
     check_precision("momtens eigensystem", "n, cpt twoone", abs(res.twoone - kmat.twoone), 10);
     check_precision("momtens eigensystem", "n, cpt onetwo", abs(res.onetwo - kmat.onetwo), 10);
     check_precision("momtens eigensystem", "n, cpt twotwo", abs(res.twotwo - kmat.twotwo), 10);
-    // n1 n2 check_precisions
+    // n1 n2 checks
     check_precision("momtens eigensystem", "n, n2*n1", abs((keig.n2*keig.n1) - wvdw::complex<T>{T(1), T(0)}), 10);
-    // lbd1 lbd2 check_precisions
+    // lbd1 lbd2 checks
     check_precision("momtens eigensystem", "n, lbd1*lbd2", abs(keig.lbd1*keig.lbd2 - (k*k)), 10);
-    // check_precision decomposition of tensor, kappa version
+    // check decomposition of tensor, kappa version
     check_precision("momtens eigensystem", "kap, cpt oneone", abs(reskap.oneone - kmat.oneone), 10);
     check_precision("momtens eigensystem", "kap, cpt twoone", abs(reskap.twoone - kmat.twoone), 10);
     check_precision("momtens eigensystem", "kap, cpt onetwo", abs(reskap.onetwo - kmat.onetwo), 10);
     check_precision("momtens eigensystem", "kap, cpt twotwo", abs(reskap.twotwo - kmat.twotwo), 10);
-    // kap1 kap2 check_precisions
+    // kap1 kap2 checks
     check_precision("momtens eigensystem", "kap, kap2*kap1",
         abs((keigkap.kap2*keigkap.kap1) - wvdw::complex<T>{m, T(0)}), 10);
 }

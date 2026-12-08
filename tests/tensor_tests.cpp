@@ -85,7 +85,7 @@ void run_all(std::mt19937 gen) {
             test_lowerraise_first<T, I, J>(k);
         }
 
-        // tests that need a upper first index
+        // tests that need an upper first index
         if constexpr (I == wvdw::index::u || I == wvdw::index::ud) {
             test_raiselower_first<T, I, J>(k);
         }
@@ -95,7 +95,7 @@ void run_all(std::mt19937 gen) {
             test_lowerraise_second<T, I, J>(k);
         }
 
-        // tests that need a upper second index
+        // tests that need an upper second index
         if constexpr (J == wvdw::index::u || J == wvdw::index::ud) {
             test_raiselower_second<T, I, J>(k);
         }

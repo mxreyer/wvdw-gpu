@@ -9,7 +9,7 @@
 #include <algorithm>
 #include <type_traits>
 
-// failure counter. inline -> independent counting for each test program
+// failure counter
 inline int failures(0);
 
 // type to store test results in (for precision/stat_pull tables)
