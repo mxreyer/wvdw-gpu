@@ -1,54 +1,55 @@
 // tensor_tests.cpp
 
-#include "tests_common.hpp"
+#include "test_harness.hpp"
+#include "test_helpers.hpp"
 
 template <typename T, wvdw::index I, wvdw::index J>
 void test_dotdot(wvdw::tensor<T,I,J> k) {
     auto res = conj(conj(k));
-    check("dotdot", "cpt oneone",abs(res.oneone-k.oneone),10);
-    check("dotdot", "cpt twoone",abs(res.twoone-k.twoone),10);
-    check("dotdot", "cpt onetwo",abs(res.onetwo-k.onetwo),10);
-    check("dotdot", "cpt twotwo",abs(res.twotwo-k.twotwo),10);
+    check_precision("dotdot", "cpt oneone",abs(res.oneone-k.oneone),10);
+    check_precision("dotdot", "cpt twoone",abs(res.twoone-k.twoone),10);
+    check_precision("dotdot", "cpt onetwo",abs(res.onetwo-k.onetwo),10);
+    check_precision("dotdot", "cpt twotwo",abs(res.twotwo-k.twotwo),10);
 }
 
 template <typename T, wvdw::index I, wvdw::index J>
 void test_lowerraise_first(wvdw::tensor<T,I,J> k) {
     static_assert(I == wvdw::index::l || I == wvdw::index::ld, "test_lowerraise_first needs a lower index");
     auto res = lower_first(raise_first(k));
-    check("lowerraise first", "cpt oneone",abs(res.oneone-k.oneone),10);
-    check("lowerraise first", "cpt twoone",abs(res.twoone-k.twoone),10);
-    check("lowerraise first", "cpt onetwo",abs(res.onetwo-k.onetwo),10);
-    check("lowerraise first", "cpt twotwo",abs(res.twotwo-k.twotwo),10);
+    check_precision("lowerraise first", "cpt oneone",abs(res.oneone-k.oneone),10);
+    check_precision("lowerraise first", "cpt twoone",abs(res.twoone-k.twoone),10);
+    check_precision("lowerraise first", "cpt onetwo",abs(res.onetwo-k.onetwo),10);
+    check_precision("lowerraise first", "cpt twotwo",abs(res.twotwo-k.twotwo),10);
 }
 
 template <typename T, wvdw::index I, wvdw::index J>
 void test_raiselower_first(wvdw::tensor<T,I,J> k) {
     static_assert(I == wvdw::index::u || I == wvdw::index::ud, "test_raiselower_first needs an upper index");
     auto res = raise_first(lower_first(k));
-    check("raiselower first", "cpt oneone",abs(res.oneone-k.oneone),10);
-    check("raiselower first", "cpt twoone",abs(res.twoone-k.twoone),10);
-    check("raiselower first", "cpt onetwo",abs(res.onetwo-k.onetwo),10);
-    check("raiselower first", "cpt twotwo",abs(res.twotwo-k.twotwo),10);
+    check_precision("raiselower first", "cpt oneone",abs(res.oneone-k.oneone),10);
+    check_precision("raiselower first", "cpt twoone",abs(res.twoone-k.twoone),10);
+    check_precision("raiselower first", "cpt onetwo",abs(res.onetwo-k.onetwo),10);
+    check_precision("raiselower first", "cpt twotwo",abs(res.twotwo-k.twotwo),10);
 }
 
 template <typename T, wvdw::index I, wvdw::index J>
 void test_lowerraise_second(wvdw::tensor<T,I,J> k) {
     static_assert(J == wvdw::index::l || J == wvdw::index::ld, "test_lowerraise_second needs a lower index");
     auto res = lower_second(raise_second(k));
-    check("lowerraise second", "cpt oneone",abs(res.oneone-k.oneone),10);
-    check("lowerraise second", "cpt twoone",abs(res.twoone-k.twoone),10);
-    check("lowerraise second", "cpt onetwo",abs(res.onetwo-k.onetwo),10);
-    check("lowerraise second", "cpt twotwo",abs(res.twotwo-k.twotwo),10);
+    check_precision("lowerraise second", "cpt oneone",abs(res.oneone-k.oneone),10);
+    check_precision("lowerraise second", "cpt twoone",abs(res.twoone-k.twoone),10);
+    check_precision("lowerraise second", "cpt onetwo",abs(res.onetwo-k.onetwo),10);
+    check_precision("lowerraise second", "cpt twotwo",abs(res.twotwo-k.twotwo),10);
 }
 
 template <typename T, wvdw::index I, wvdw::index J>
 void test_raiselower_second(wvdw::tensor<T,I,J> k) {
     static_assert(J == wvdw::index::u || J == wvdw::index::ud, "test_raiselower_second needs an upper index");
     auto res = raise_second(lower_second(k));
-    check("raiselower second", "cpt oneone",abs(res.oneone-k.oneone),10);
-    check("raiselower second", "cpt twoone",abs(res.twoone-k.twoone),10);
-    check("raiselower second", "cpt onetwo",abs(res.onetwo-k.onetwo),10);
-    check("raiselower second", "cpt twotwo",abs(res.twotwo-k.twotwo),10);
+    check_precision("raiselower second", "cpt oneone",abs(res.oneone-k.oneone),10);
+    check_precision("raiselower second", "cpt twoone",abs(res.twoone-k.twoone),10);
+    check_precision("raiselower second", "cpt onetwo",abs(res.onetwo-k.onetwo),10);
+    check_precision("raiselower second", "cpt twotwo",abs(res.twotwo-k.twotwo),10);
 }
 
 template <typename T, wvdw::index I, wvdw::index J>
@@ -57,10 +58,10 @@ void test_raiselower_all(wvdw::tensor<T,I,J> k) {
         (I == wvdw::index::u || I == wvdw::index::ud) && (J == wvdw::index::u || J == wvdw::index::ud),
         "test_raiselower_all needs upper indices");
     auto res = raise_second(raise_first(lower_second(lower_first(k))));
-    check("raiselower second", "cpt oneone",abs(res.oneone-k.oneone),10);
-    check("raiselower second", "cpt twoone",abs(res.twoone-k.twoone),10);
-    check("raiselower second", "cpt onetwo",abs(res.onetwo-k.onetwo),10);
-    check("raiselower second", "cpt twotwo",abs(res.twotwo-k.twotwo),10);
+    check_precision("raiselower second", "cpt oneone",abs(res.oneone-k.oneone),10);
+    check_precision("raiselower second", "cpt twoone",abs(res.twoone-k.twoone),10);
+    check_precision("raiselower second", "cpt onetwo",abs(res.onetwo-k.onetwo),10);
+    check_precision("raiselower second", "cpt twotwo",abs(res.twotwo-k.twotwo),10);
 }
 
 // run all tests

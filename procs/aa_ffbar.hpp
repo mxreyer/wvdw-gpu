@@ -4,7 +4,7 @@
 #include <wvdw/config.hpp>
 #include <wvdw/index.hpp>
 #include <wvdw/complex.hpp>
-#include <cmath>
+#include <wvdw/wavefunctions.hpp>
 
 /****************************************************/
 /* amplitude                                        */

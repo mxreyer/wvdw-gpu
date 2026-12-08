@@ -3,26 +3,18 @@
 
 #include <wvdw/config.hpp>
 #include <wvdw/momentum.hpp>
-#include <algorithm>
 #include <cmath>
+#include <algorithm>
+#include <array>
+#include <mcps/helpers.hpp>
+#include <mcps/initialstate.hpp>
+#include <mcps/montecarlo.hpp>
 
 namespace mcps{
 
+// generate two-body PS momenta from phi and cos(theta)
 template <typename T>
-WVDW_HD void set_is_momenta(wvdw::momentum<T>& k1mu, wvdw::momentum<T>& k2mu,T sqrts){
-    T E  = sqrts/T(2);
-    k1mu = E * wvdw::momentum<T>{1., 0., 0.,  1.};
-    k2mu = E * wvdw::momentum<T>{1., 0., 0., -1.};
-}
-
-template <typename T>
-WVDW_HD T kallenlbdfact(T sqrta, T sqrtb, T sqrtc){
-    return (sqrta - sqrtb - sqrtc) * (sqrta + sqrtb + sqrtc)
-         * (sqrta - sqrtb + sqrtc) * (sqrta + sqrtb - sqrtc);
-}
-
-template <typename T>
-WVDW_HD void set_fs_momenta(wvdw::momentum<T>& p1mu, wvdw::momentum<T>& p2mu,
+WVDW_HD T set_fs_momenta(wvdw::momentum<T>& p1mu, wvdw::momentum<T>& p2mu,
                        T m1, T m2, T sqrts, T phi, T cth){
     using std::sin;
     using std::cos;
@@ -41,6 +33,45 @@ WVDW_HD void set_fs_momenta(wvdw::momentum<T>& p1mu, wvdw::momentum<T>& p2mu,
 
     p1mu = wvdw::momentum<T>{E1,  p*sth*cph,  p*sth*sph,  p*cth};
     p2mu = wvdw::momentum<T>{E2, -p*sth*cph, -p*sth*sph, -p*cth};
+
+    // return the jacobian as weight
+    return sqrt(kallenlbdfact(sqrts,m1,m2))/T(32)/T(M_PI*M_PI)/sqrts/sqrts;
+}
+
+// generate two-body PS momenta from two uniform random variables in [0,1) that represent phi and cos(theta)
+template <typename T>
+WVDW_HD T set_fs_momenta(wvdw::momentum<T>& p1mu, wvdw::momentum<T>& p2mu,
+                       T m1, T m2, T sqrts, std::array<T,2> uniform_vars){
+
+    T weight = set_fs_momenta(p1mu, p2mu, m1, m2, sqrts,
+                              T(2)*T(M_PI)*uniform_vars[0],
+                              T(2)*(uniform_vars[1]-T(0.5)));
+
+    return T(4)*T(M_PI)*weight;
+}
+
+// generate random two-body PS momenta from a random seed and event index
+template <typename T>
+WVDW_HD T set_fs_momenta(wvdw::momentum<T>& p1mu, wvdw::momentum<T>& p2mu,
+                         T m1, T m2, T sqrts, long long seed, long long event_index){
+
+    auto uniform_vars = uniform_random_vars<T,2>(seed, event_index);
+    T weight = set_fs_momenta(p1mu, p2mu, m1, m2, sqrts, uniform_vars);
+    
+    return weight;
+}
+
+template <typename T, typename F>
+auto mk_event_weight_function(F integrand, T m1, T m2, T sqrts, long long seed) {
+
+    auto event_weight = [sqrts, m1, m2, seed, integrand](long long i) {
+        wvdw::momentum<T> k1mu, k2mu, pmu, ppmu;
+        set_is_momenta<T>(k1mu, k2mu, sqrts);
+        T weight = mcps::set_fs_momenta<T>(pmu, ppmu, m1, m2, sqrts, seed, i);
+        return weight * integrand(k1mu, k2mu, pmu, ppmu);
+    };
+        
+    return event_weight;
 }
 
 } // namespace mcps

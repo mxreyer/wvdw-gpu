@@ -1,15 +1,19 @@
 // aa_ffbar_tests.cpp
 
-#include "tests_common.hpp"
+#include "test_harness.hpp"
+#include "test_helpers.hpp"
+#include "special_cases.hpp"
 #include <wvdw/spinor.hpp>
 #include <wvdw/momentum.hpp>
 #include <wvdw/wavefunctions.hpp>
+#include <mcps/initialstate.hpp>
 #include <mcps/twobody.hpp>
+#include <mcps/montecarlo.hpp>
 #include <procs/aa_ffbar.hpp>
 
 //template <typename T>
 //void test_() {
-//    check("", "", abs(),10);
+//    check_precision("", "", abs(),10);
 //}
 
 template <typename T>
@@ -24,7 +28,7 @@ void test_lit_me2(wvdw::momentum<T> k1mu, wvdw::momentum<T> k2mu,
     ) ;
     T scale = Qf*Qf*Qf*Qf*e*e*e*e; // natural size of |M|^2
     T denom = abs(res1) + abs(lit) + scale;
-    check("lit me2", "", abs(res1-lit)/denom,30);
+    check_precision("lit me2", "", abs(res1-lit)/denom,30);
 }
 
 template <typename T, wvdw::polindex P1, wvdw::polindex P2, wvdw::polindex P3, wvdw::polindex P4>
@@ -36,7 +40,7 @@ void test_parity(wvdw::momentum<T> k1mu, wvdw::momentum<T> k2mu,
     auto res2 = amp<T,flip(P1),flip(P2),flip(P3),flip(P4)>(k1mu, k2mu, pmu, ppmu, mf, Qf, e);
     T scale = Qf*Qf*e*e; // natural size of |M|
     T denom = abs(res1) + abs(res2) + scale;
-    check("parity", "", abs(res1+sgn*conj(res2))/denom,10);
+    check_precision("parity", "", abs(res1+sgn*conj(res2))/denom,10);
 }
 
 template <typename T, wvdw::polindex P1, wvdw::polindex P2, wvdw::polindex P3, wvdw::polindex P4>
@@ -48,7 +52,7 @@ void test_cp(wvdw::momentum<T> k1mu, wvdw::momentum<T> k2mu,
     auto res2 = amp<T,flip(P1),flip(P2),flip(P4),flip(P3)>(k1mu, k2mu, ppmu, pmu, mf, Qf, e);
     T scale = Qf*Qf*e*e; // natural size of |M|
     T denom = abs(res1) + abs(res2) + scale;
-    check("cp", "", abs(res1-sgn*conj(res2))/denom,10);
+    check_precision("cp", "", abs(res1-sgn*conj(res2))/denom,10);
 }
 
 template <typename T, wvdw::polindex P1, wvdw::polindex P2, wvdw::polindex P3, wvdw::polindex P4>
@@ -59,7 +63,7 @@ void test_bose(wvdw::momentum<T> k1mu, wvdw::momentum<T> k2mu,
     auto res2 = amp<T,P2,P1,P3,P4>(k2mu, k1mu, pmu, ppmu, mf, Qf, e);
     T scale = Qf*Qf*e*e; // natural size of |M|
     T denom = abs(res1) + abs(res2) + scale;
-    check("bose", "", abs(res1-res2)/denom,10);
+    check_precision("bose", "", abs(res1-res2)/denom,10);
 }
 
 template <typename T, wvdw::polindex P1, wvdw::polindex P2, wvdw::polindex P3, wvdw::polindex P4>
@@ -70,7 +74,31 @@ void test_rotation(wvdw::momentum<T> k1mu, wvdw::momentum<T> k2mu,
     auto res2 = abs2(amp<T,P1,P2,P3,P4>(k1mu, k2mu, rotate3(pmu,phi), rotate3(ppmu,phi), mf, Qf, e));
     T scale = Qf*Qf*Qf*Qf*e*e*e*e; // natural size of |M|^2
     T denom = abs(res1) + abs(res2) + scale;
-    check("rotation", "", abs(res1-res2)/denom,20);
+    check_precision("rotation", "", abs(res1-res2)/denom,20);
+}
+
+template <typename T>
+T breit_wheeler_totxs(T sqrts, T mf, T Qf, T alpha) {
+    T beta  = sqrt(T(1) - T(4) * mf*mf/sqrts/sqrts);
+    T beta2 = beta*beta;
+    return Qf*Qf * (T(M_PI) * alpha*alpha/mf/mf/T(2))*(T(1)-beta2) * (
+        (T(3)-beta2*beta2) * log((T(1)+beta)/(T(1)-beta))
+        - T(2)*beta*(T(2) - beta2)
+    );
+}
+
+template <typename T>
+void test_mc_totxs(T sqrts, T mf, T Qf, T e) {
+    auto integrand = [mf, Qf, e](wvdw::momentum<T> k1mu, wvdw::momentum<T> k2mu,
+                                 wvdw::momentum<T> pmu, wvdw::momentum<T> ppmu) {
+        return me2_ss<T>(k1mu, k2mu, pmu, ppmu, mf, Qf, e);
+    };
+    auto event_weight = mcps::mk_event_weight_function<T>(integrand, mf, mf, sqrts, 12345);
+    auto mcres = mcps::mcint<T>(event_weight, 1000000);
+    double mean_pb  = mcps::fluxfac(sqrts) * mcps::meanw(mcres);
+    double err_pb   = mcps::fluxfac(sqrts) * mcps::err(mcres);
+    double expected = breit_wheeler_totxs(sqrts, mf, Qf, e*e/T(4)/T(M_PI));
+    check_stat_pull("mc totxs", "", T(abs(mean_pb - expected)), T(err_pb), 3);
 }
 
 // run all tests
@@ -78,14 +106,16 @@ void test_rotation(wvdw::momentum<T> k1mu, wvdw::momentum<T> k2mu,
 // are the same; we can compare the results of the two types one-two-one
 template <typename T, wvdw::polindex P1, wvdw::polindex P2, wvdw::polindex P3, wvdw::polindex P4>
 void run_all(std::mt19937 gen) {
+    using std::sqrt;
 
     for (int i = 0; i < 100; ++i) {
 
         // we want the same random objects for double and float
         // thus: prepare in double precision ...
         double Qf_dbl     = 1.;
-        double e_dbl      = 1.;
-        double sqrts_dbl  = 1.;
+        double alpha_dbl  = 1./137.036;
+        double e_dbl      = sqrt(4.*M_PI*alpha_dbl);
+        double sqrts_dbl  = 1000.;
         double mf_dbl     = abs(wvdw::random_real<double>(gen)) * sqrts_dbl/2.;
         double phi_dbl    = abs(wvdw::random_real<double>(gen)) * 2.*M_PI;
         double phirot_dbl = abs(wvdw::random_real<double>(gen)) * 2.*M_PI;
@@ -158,7 +188,14 @@ int main() {
     run_all<double,wvdw::polindex::m,wvdw::polindex::m,wvdw::polindex::m,wvdw::polindex::p>(gen);
     run_all<double,wvdw::polindex::m,wvdw::polindex::m,wvdw::polindex::m,wvdw::polindex::m>(gen);
 
+    test_mc_totxs<float>(1000, 162, 1, 1);
+    test_mc_totxs<float>(1000, 479, 1, 1);
+    test_mc_totxs<double>(1000, 162, 1, 1);
+    test_mc_totxs<double>(1000, 479, 1, 1);
+
     print_precision_table();
+    print_stat_pull_table();
+
     
     std::cout << failures << " failures\n";
     return failures == 0 ? 0 : 1;

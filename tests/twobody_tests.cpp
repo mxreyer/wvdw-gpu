@@ -1,22 +1,24 @@
 // twobody_tests.cpp
 
-#include "tests_common.hpp"
+#include "test_harness.hpp"
+#include "test_helpers.hpp"
+#include "special_cases.hpp"
 #include <mcps/twobody.hpp>
 
 //template <typename T>
 //void test_() {
-//    check("", "", abs(),10);
+//    check_precision("", "", abs(),10);
 //}
 
 template <typename T>
 void test_energy_cons(wvdw::momentum<T> p1mu, wvdw::momentum<T> p2mu, T sqrts) {
-    check("energy conservation", "", abs(p1mu.zero + p2mu.zero - sqrts)/sqrts,10);
+    check_precision("energy conservation", "", abs(p1mu.zero + p2mu.zero - sqrts)/sqrts,10);
 }
 
 template <typename T>
 void test_onshell(wvdw::momentum<T>pmu, T m) {
     T denom = pmu.zero*pmu.zero;
-    check("onshell", "", abs(pmu*pmu - m*m)/denom,10);
+    check_precision("onshell", "", abs(pmu*pmu - m*m)/denom,10);
 }
 
 // run all tests
