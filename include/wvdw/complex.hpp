@@ -4,7 +4,7 @@
 #include <wvdw/config.hpp>
 #include <cmath>
 
-namespace wvdw{
+namespace wvdw {
 
 // complex number
 template <typename T>
@@ -34,7 +34,7 @@ WVDW_HD T abs(complex<T> a) {
 template <typename T>
 WVDW_HD T arg(complex<T> a) {
     using std::atan2;
-    return atan2(a.im,a.re);
+    return atan2(a.im, a.re);
 }
 
 // addition
@@ -74,7 +74,7 @@ WVDW_HD complex<T> operator*(complex<T> a, T b) {
 // division of complex numbers
 template <typename T>
 WVDW_HD complex<T> operator/(complex<T> a, complex<T> b) {
-    return a * conj(b) / abs2(b);
+    return a*conj(b)/abs2(b);
 }
 
 // division of complex number by real number

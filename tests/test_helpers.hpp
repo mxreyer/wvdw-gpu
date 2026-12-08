@@ -1,4 +1,4 @@
-// tests_common.cpp
+// tests_helpers.hpp
 #pragma once
 
 #include <iostream>
@@ -16,7 +16,7 @@ namespace wvdw {
 // print complex
 template <typename T>
 std::ostream& operator<<(std::ostream& os, const complex<T>& a) {
-    if (a.im>=0) {
+    if (a.im >= 0) {
         os << a.re << "+" << a.im << "i";
     } else {
         os << a.re << "-" << -a.im << "i";
@@ -26,14 +26,14 @@ std::ostream& operator<<(std::ostream& os, const complex<T>& a) {
 
 // print spinor
 template <typename T, index I>
-std::ostream& operator<<(std::ostream& os, const spinor<T,I>& phi) {
+std::ostream& operator<<(std::ostream& os, const spinor<T, I>& phi) {
     os << "(" << phi.one << ", " << phi.two << ")";
     return os;
 }
 
 // print tensor
 template <typename T, index I, index J>
-std::ostream& operator<<(std::ostream& os, const tensor<T,I,J>& k) {
+std::ostream& operator<<(std::ostream& os, const tensor<T, I, J>& k) {
     os << "(" << k.oneone << ", " << k.twoone << "," << k.onetwo << ", " << k.twotwo << ")";
     return os;
 }
@@ -52,7 +52,7 @@ std::ostream& operator<<(std::ostream& os, const momentum<T>& k) {
 // generate random real
 template <typename T>
 T random_real(std::mt19937& gen) {
-    std::uniform_real_distribution<T> dist(T(-1),T(1));
+    std::uniform_real_distribution<T> dist(T(-1), T(1));
     T x = dist(gen);
     return x;
 }
@@ -60,7 +60,7 @@ T random_real(std::mt19937& gen) {
 // generate random complex
 template <typename T>
 complex<T> random_complex(std::mt19937& gen) {
-    std::uniform_real_distribution<T> dist(T(-1),T(1));
+    std::uniform_real_distribution<T> dist(T(-1), T(1));
     T re = dist(gen);
     T im = dist(gen);
     return {re, im};
@@ -68,7 +68,7 @@ complex<T> random_complex(std::mt19937& gen) {
 
 // generate random spinor
 template <typename T, index I>
-spinor<T,I> random_spinor(std::mt19937& gen) {
+spinor<T, I> random_spinor(std::mt19937& gen) {
     auto a = wvdw::random_complex<T>(gen);
     auto b = wvdw::random_complex<T>(gen);
     return {a, b};
@@ -76,7 +76,7 @@ spinor<T,I> random_spinor(std::mt19937& gen) {
 
 // generate random tensor
 template <typename T, index I, index J>
-tensor<T,I,J> random_tensor(std::mt19937& gen) {
+tensor<T, I, J> random_tensor(std::mt19937& gen) {
     auto a = wvdw::random_complex<T>(gen);
     auto b = wvdw::random_complex<T>(gen);
     auto c = wvdw::random_complex<T>(gen);
@@ -84,12 +84,12 @@ tensor<T,I,J> random_tensor(std::mt19937& gen) {
     return {a, b, c, d};
 }
 
-// generate random momentum 
+// generate random momentum
 template <typename T>
 momentum<T> random_momentum(std::mt19937& gen) {
-    std::uniform_real_distribution<T> dist_0(T(0),T(1));
+    std::uniform_real_distribution<T> dist_0(T(0), T(1));
     T zero = dist_0(gen);
-    std::uniform_real_distribution<T> dist_spat(T(-1),T(1));
+    std::uniform_real_distribution<T> dist_spat(T(-1), T(1));
     T one = dist_spat(gen);
     T two = dist_spat(gen);
     T three = dist_spat(gen);

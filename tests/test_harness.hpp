@@ -1,4 +1,4 @@
-// tests_common.cpp
+// test_harness.hpp
 #pragma once
 
 #include <iostream>
@@ -20,11 +20,11 @@ struct test_record {
 };
 
 // test result tables, per test file (inline)
-inline std::map<std::string,test_record> precision_table;
-inline std::map<std::string,test_record> stat_pull_table;
+inline std::map<std::string, test_record> precision_table;
+inline std::map<std::string, test_record> stat_pull_table;
 
 // print test result table
-inline void print_test_table(const std::map<std::string,test_record>& table, const std::string& unit_name) {
+inline void print_test_table(const std::map<std::string, test_record>& table, const std::string& unit_name) {
     // precompute first column width
     std::size_t w = 4;
     for (const auto& [name, rec] : table) {
@@ -53,21 +53,19 @@ inline void print_precision_table() {
 
 // print stat_pull table
 inline void print_stat_pull_table() {
-    print_test_table(stat_pull_table, "sig") ;
+    print_test_table(stat_pull_table, "sig");
 }
 
 // record test result to results table
 template <typename T>
 inline void record(test_record& rec, T error, T unit, int factor) {
-
     double err_rat = error/unit;
-    if constexpr (std::is_same_v<T,float>) {
+    if constexpr (std::is_same_v<T, float>) {
         rec.max_float = std::max(rec.max_float, err_rat);
     } else {
         rec.max_double = std::max(rec.max_double, err_rat);
     }
     rec.factor = std::max(rec.factor, factor);
-
 }
 
 // check error vs tolerance, record failure if outside
@@ -82,10 +80,9 @@ inline void err_vs_tol(const std::string& name, const std::string& detail, T err
 // test harness for precision tests
 template <typename T>
 inline void check_precision(const std::string& name, const std::string& detail, T error, int factor) {
-
     // compute tolerance
     T eps = std::numeric_limits<T>::epsilon();
-    T tol = factor * eps;
+    T tol = factor*eps;
 
     // record error
     record<T>(precision_table[name], error, eps, factor);
@@ -97,9 +94,8 @@ inline void check_precision(const std::string& name, const std::string& detail, 
 // test harness for tests with statistical results
 template <typename T>
 inline void check_stat_pull(const std::string& name, const std::string& detail, T error, T sigma, int factor) {
-
     // compute tolerance
-    T tol = factor * sigma;
+    T tol = factor*sigma;
 
     // record error
     record<T>(stat_pull_table[name], error, sigma, factor);

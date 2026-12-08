@@ -6,7 +6,7 @@
 #include <limits>
 #include <cmath>
 
-namespace wvdw{
+namespace wvdw {
 
 // contravariant momentum components k^\mu
 template <typename T>
@@ -22,15 +22,15 @@ template <typename T>
 struct eigensystem {
     T lbd1;
     T lbd2;
-    spinor<T,index::l> n1;
-    spinor<T,index::l> n2;
+    spinor<T, index::l> n1;
+    spinor<T, index::l> n2;
 };
 
 // decomposition of momentum spinor into kappas
 template <typename T>
 struct eigenkappas {
-    spinor<T,index::l> kap1;
-    spinor<T,index::l> kap2;
+    spinor<T, index::l> kap1;
+    spinor<T, index::l> kap2;
 };
 
 // multiplication with scalar
@@ -79,12 +79,12 @@ WVDW_HD T mass(momentum<T> k) {
 
 // build wvdw tensor
 template <typename T>
-WVDW_HD tensor<T,index::ld,index::l> vec2tensor(momentum<T> k) {
-    complex<T> oneone{k.zero+k.three,T(0)};
-    complex<T> twoone{k.one,-k.two};
-    complex<T> onetwo{k.one,k.two};
-    complex<T> twotwo{k.zero-k.three,T(0)};
-    return{oneone,twoone,onetwo,twotwo};
+WVDW_HD tensor<T, index::ld, index::l> vec2tensor(momentum<T> k) {
+    complex<T> oneone{k.zero + k.three, T(0)};
+    complex<T> twoone{k.one, -k.two};
+    complex<T> onetwo{k.one, k.two};
+    complex<T> twotwo{k.zero - k.three, T(0)};
+    return {oneone, twoone, onetwo, twotwo};
 }
 
 // build eigensystem of wvdw tensor
@@ -95,16 +95,16 @@ WVDW_HD eigensystem<T> vec2eigen(momentum<T> k, T m) {
     T eps(std::numeric_limits<T>::epsilon());
     // particle at rest
     auto kabs = spatnorm(k);
-    if (kabs <= eps * m) {
-        auto n1 = spinor<T,index::l>{{T(1),T(0)},{T(0),T(0)}};
-        auto n2 = spinor<T,index::l>{{T(0),T(0)},{-T(1),T(0)}};
-        return{m,m,n1,n2};
+    if (kabs <= eps*m) {
+        auto n1 = spinor<T, index::l>{{T(1), T(0)}, {T(0), T(0)}};
+        auto n2 = spinor<T, index::l>{{T(0), T(0)}, {-T(1), T(0)}};
+        return {m, m, n1, n2};
     }
     // if kT is small, set e^iphi -> 1
-    complex<T> e_iphi({T(1),T(0)});
-    auto kT = hypot(k.one, k.two); 
-    if (kT > eps * kabs) {
-        e_iphi = complex<T>{k.one/kT,k.two/kT};
+    complex<T> e_iphi({T(1), T(0)});
+    auto kT = hypot(k.one, k.two);
+    if (kT > eps*kabs) {
+        e_iphi = complex<T>{k.one/kT, k.two/kT};
     }
     // if k3~|k|, 1-costh = (|k| - k3)/|k| subtracts two ~equal numbers -> rewrite when k>=0
     T omcosth(0);
@@ -113,7 +113,7 @@ WVDW_HD eigensystem<T> vec2eigen(momentum<T> k, T m) {
     } else {
         omcosth = (kabs - k.three)/kabs;
     }
-    // if -k3~|k|, 1+costh = (|k| + k3)/|k| subtracts two ~equal numbers -> rewrite when k<0 
+    // if -k3~|k|, 1+costh = (|k| + k3)/|k| subtracts two ~equal numbers -> rewrite when k<0
     T opcosth(0);
     if (k.three < T(0)) {
         opcosth = (kT*kT)/kabs/(kabs - k.three);
@@ -121,25 +121,25 @@ WVDW_HD eigensystem<T> vec2eigen(momentum<T> k, T m) {
         opcosth = (kabs + k.three)/kabs;
     }
     // compute n1, n2
-    auto costhhalf = complex<T>{sqrt(opcosth/T(2)),T(0)};
-    auto sinthhalf = complex<T>{sqrt(omcosth/T(2)),T(0)};  
-    auto n1 = spinor<T,index::l>{conj(e_iphi)*costhhalf,sinthhalf};
-    auto n2 = spinor<T,index::l>{sinthhalf,-e_iphi*costhhalf};
+    auto costhhalf = complex<T>{sqrt(opcosth/T(2)), T(0)};
+    auto sinthhalf = complex<T>{sqrt(omcosth/T(2)), T(0)};
+    auto n1 = spinor<T, index::l>{conj(e_iphi)*costhhalf, sinthhalf};
+    auto n2 = spinor<T, index::l>{sinthhalf, -e_iphi*costhhalf};
     // compute lbd1, lbd2
     T lbd1 = k.zero + kabs;
     T lbd2 = (m*m)/(k.zero + kabs);
-    //return the eigensystem
-    return{lbd1,lbd2,n1,n2};
+    // return the eigensystem
+    return {lbd1, lbd2, n1, n2};
 }
 
 // build eigensystem of wvdw tensor, normalized kappa version
 template <typename T>
 WVDW_HD eigenkappas<T> vec2eigenkap(momentum<T> k, T m) {
     using std::sqrt;
-    auto keig = vec2eigen(k,m);
+    auto keig = vec2eigen(k, m);
     auto kap1 = sqrt(keig.lbd1)*keig.n1;
     auto kap2 = sqrt(keig.lbd2)*keig.n2;
-    return{kap1,kap2};
+    return {kap1, kap2};
 }
 
 } // namespace wvdw

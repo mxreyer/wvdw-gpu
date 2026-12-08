@@ -3,7 +3,7 @@
 
 #include <wvdw/config.hpp>
 
-namespace wvdw{
+namespace wvdw {
 
 // index type: lower, upper, lower-dotted, upper-dotted
 enum class index { l, u, ld, ud };
@@ -35,7 +35,7 @@ WVDW_HD constexpr bool is_dotsmatch(index ind1, index ind2) {
 
 // check if indices can be contracted
 WVDW_HD constexpr bool is_contractable(index ind1, index ind2) {
-    if (is_dotsmatch(ind1,ind2)) {
+    if (is_dotsmatch(ind1, ind2)) {
         if ((is_upper(ind1) && is_lower(ind2)) || (is_upper(ind2) && is_lower(ind1))) {
             return true;
         }
@@ -51,7 +51,7 @@ WVDW_HD constexpr index dot_ind(index ind) {
         case index::u:
             return index::ud;
         case index::ld:
-            return index::l;   
+            return index::l;
         case index::ud:
             return index::u;
     }
@@ -65,7 +65,7 @@ WVDW_HD constexpr index raise_ind(index ind) {
         case index::u:
             return index::u;
         case index::ld:
-            return index::ud;   
+            return index::ud;
         case index::ud:
             return index::ud;
     }
@@ -79,7 +79,7 @@ WVDW_HD constexpr index lower_ind(index ind) {
         case index::u:
             return index::l;
         case index::ld:
-            return index::ld;   
+            return index::ld;
         case index::ud:
             return index::ld;
     }
