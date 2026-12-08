@@ -12,10 +12,11 @@
 
 namespace mcps {
 
-// generate two-body PS momenta from phi and cos(theta)
+// set two-body PS momenta from phi and cos(theta)
 template <typename T>
 WVDW_HD T set_fs_momenta(wvdw::momentum<T>& p1mu, wvdw::momentum<T>& p2mu,
                          T m1, T m2, T sqrts, T phi, T cth) {
+
     using std::sin;
     using std::cos;
     using std::max;
@@ -39,21 +40,24 @@ WVDW_HD T set_fs_momenta(wvdw::momentum<T>& p1mu, wvdw::momentum<T>& p2mu,
     return sqrt(max(kallenlbdfact(sqrts, m1, m2), T(0)))/T(32)/T(M_PI*M_PI)/sqrts/sqrts;
 }
 
-// generate two-body PS momenta from two uniform random variables in [0,1) that represent phi and cos(theta)
+// set two-body PS momenta from two uniform random variables in [0,1) that represent phi and cos(theta)
 template <typename T>
 WVDW_HD T set_fs_momenta(wvdw::momentum<T>& p1mu, wvdw::momentum<T>& p2mu,
                          T m1, T m2, T sqrts, std::array<T, 2> uniform_vars) {
+
     T weight = set_fs_momenta(p1mu, p2mu, m1, m2, sqrts,
                               T(2)*T(M_PI)*uniform_vars[0],
                               T(2)*(uniform_vars[1] - T(0.5)));
 
+    // return the jacobian as weight
     return T(4)*T(M_PI)*weight;
 }
 
-// generate random two-body PS momenta from a random seed and event index
+// set random two-body PS momenta from a random seed and event index
 template <typename T>
 WVDW_HD T set_fs_momenta(wvdw::momentum<T>& p1mu, wvdw::momentum<T>& p2mu,
                          T m1, T m2, T sqrts, long long seed, long long event_index) {
+
     auto uniform_vars = uniform_random_vars<T, 2>(seed, event_index);
     T weight = set_fs_momenta(p1mu, p2mu, m1, m2, sqrts, uniform_vars);
 
@@ -62,6 +66,7 @@ WVDW_HD T set_fs_momenta(wvdw::momentum<T>& p1mu, wvdw::momentum<T>& p2mu,
 
 template <typename T, typename F>
 auto mk_event_weight_function(F integrand, T m1, T m2, T sqrts, long long seed) {
+
     auto event_weight = [sqrts, m1, m2, seed, integrand](long long i) {
         wvdw::momentum<T> k1mu, k2mu, pmu, ppmu;
         set_is_momenta<T>(k1mu, k2mu, sqrts);
@@ -69,6 +74,7 @@ auto mk_event_weight_function(F integrand, T m1, T m2, T sqrts, long long seed) 
         return weight*integrand(k1mu, k2mu, pmu, ppmu);
     };
 
+    // return the jacobian as weight
     return event_weight;
 }
 

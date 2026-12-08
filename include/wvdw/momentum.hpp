@@ -33,11 +33,13 @@ struct eigenkappas {
     spinor<T, index::l> kap2;
 };
 
-// multiplication with scalar
+// multiplication with scalar from left
 template <typename T>
 WVDW_HD momentum<T> operator*(T a, momentum<T> k) {
     return {a*k.zero, a*k.one, a*k.two, a*k.three};
 }
+
+// multiplication with scalar from right
 template <typename T>
 WVDW_HD momentum<T> operator*(momentum<T> k, T a) {
     return {k.zero*a, k.one*a, k.two*a, k.three*a};
@@ -55,22 +57,26 @@ WVDW_HD T operator*(momentum<T> k, momentum<T> p) {
     return {k.zero*p.zero - k.one*p.one - k.two*p.two - k.three*p.three};
 }
 
-// norm of spatial components
+// squared norm of spatial components
 template <typename T>
 WVDW_HD T spatnorm2(momentum<T> k) {
     return k.one*k.one + k.two*k.two + k.three*k.three;
 }
+
+// norm of spatial components
 template <typename T>
 WVDW_HD T spatnorm(momentum<T> k) {
     using std::sqrt;
     return sqrt(spatnorm2(k));
 }
 
-// invariant mass
+// squared invariant mass
 template <typename T>
 WVDW_HD T mass2(momentum<T> k) {
     return k*k;
 }
+
+// invariant mass
 template <typename T>
 WVDW_HD T mass(momentum<T> k) {
     using std::sqrt;

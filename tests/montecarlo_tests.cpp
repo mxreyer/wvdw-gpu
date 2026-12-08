@@ -5,12 +5,7 @@
 #include <mcps/montecarlo.hpp>
 #include <mcps/twobody.hpp>
 
-//template <typename T>
-//void test_() {
-//    check_precision("", "", abs(), 10);
-//}
-
-// results in T2, add in T1
+// results in T2, accumulate in T1
 template <typename T1, typename T2>
 void test_add_onetwo() {
     auto res = mcps::mcres<T1>{T1(0), T1(0), 0};
@@ -24,7 +19,7 @@ void test_add_onetwo() {
     check_precision("sum 1+2", "var", abs(var(res)  - exp_var), 10);
 }
 
-// results in T2, add in T1
+// results in T2, accumulate in T1
 template <typename T1, typename T2>
 void test_merge_onetwo() {
     auto res = mcps::mcres<T1>{T1(0), T1(0), 0};
@@ -53,6 +48,7 @@ void test_mc_vol(T sqrts, T m1, T m2) {
     // 100 evts test that the mc mean accumulates correctly.
     auto mcres = mcps::mcint<T>(event_weight, 100);
     double expected  = 1./M_PI/8./sqrts/sqrts*sqrt(mcps::kallenlbdfact(sqrts, m1, m2));
+    // this is not check_stat_pull because the mc error is zero
     check_precision("mc volume", "", T(abs(mcps::meanw(mcres) - expected)/expected), 10);
 }
 

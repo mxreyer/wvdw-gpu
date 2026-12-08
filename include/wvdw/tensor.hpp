@@ -36,21 +36,25 @@ WVDW_HD tensor<T, I, J> operator-(tensor<T, I, J> k) {
     return {-k.oneone, -k.twoone, -k.onetwo, -k.twotwo};
 }
 
-// tensor product with complex
+// tensor product with complex from left
 template <typename T, index I, index J>
 WVDW_HD tensor<T, I, J> operator*(complex<T> z, tensor<T, I, J> k) {
     return {z*k.oneone, z*k.twoone, z*k.onetwo, z*k.twotwo};
 }
+
+// tensor product with complex from right
 template <typename T, index I, index J>
 WVDW_HD tensor<T, I, J> operator*(tensor<T, I, J> k, complex<T> z) {
     return {k.oneone*z, k.twoone*z, k.onetwo*z, k.twotwo*z};
 }
 
-// tensor product with real
+// tensor product with real from left
 template <typename T, index I, index J>
 WVDW_HD tensor<T, I, J> operator*(T r, tensor<T, I, J> k) {
     return {r*k.oneone, r*k.twoone, r*k.onetwo, r*k.twotwo};
 }
+
+// tensor product with real from right
 template <typename T, index I, index J>
 WVDW_HD tensor<T, I, J> operator*(tensor<T, I, J> k, T r) {
     return {k.oneone*r, k.twoone*r, k.onetwo*r, k.twotwo*r};

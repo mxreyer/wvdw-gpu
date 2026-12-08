@@ -10,6 +10,7 @@
 /* amplitude                                        */
 /****************************************************/
 
+// compute aa -> ffbar amplitude;
 // arguments are weyl spinors
 template <typename T, wvdw::polindex P1, wvdw::polindex P2, wvdw::polindex P3, wvdw::polindex P4>
 WVDW_HD wvdw::complex<T> amp(wvdw::spinor<T, wvdw::index::l> k1, wvdw::spinor<T, wvdw::index::l> k2,
@@ -20,10 +21,9 @@ WVDW_HD wvdw::complex<T> amp(wvdw::spinor<T, wvdw::index::l> k1, wvdw::spinor<T,
                   P3 != wvdw::polindex::l && P4 != wvdw::polindex::l,
                   "photon and fermion helicities must be + or -");
 
-    // common prefactor
     auto pref = Qf*Qf*e*e/T(2)/pk1/pk2;
 
-    // fermion-helicity dependent assignment of phi/psi to kap1/kap2
+    /***** fermion-helicity dependent assignment of phi/psi to kap1/kap2 *****/
 
     wvdw::spinor<T, wvdw::index::l> phi, psi;
     // sig=+
@@ -49,7 +49,7 @@ WVDW_HD wvdw::complex<T> amp(wvdw::spinor<T, wvdw::index::l> k1, wvdw::spinor<T,
         psip =  kapsp.kap2;
     }
 
-    // photon-helicity dependent amplitude formulas
+    /***** photon-helicity dependent amplitude formulas *****/
 
     // lbd1=+, lbd2=+
     if constexpr (P1 == wvdw::polindex::p && P2 == wvdw::polindex::p) {
@@ -73,7 +73,8 @@ WVDW_HD wvdw::complex<T> amp(wvdw::spinor<T, wvdw::index::l> k1, wvdw::spinor<T,
     }
 }
 
-// wrapper: arguments are momenta
+// compute aa -> ffbar amplitude, wrapper;
+// arguments are momenta
 template <typename T, wvdw::polindex P1, wvdw::polindex P2, wvdw::polindex P3, wvdw::polindex P4>
 WVDW_HD wvdw::complex<T> amp(wvdw::momentum<T> k1mu, wvdw::momentum<T> k2mu,
                              wvdw::momentum<T> pmu, wvdw::momentum<T> ppmu,
@@ -91,6 +92,7 @@ WVDW_HD wvdw::complex<T> amp(wvdw::momentum<T> k1mu, wvdw::momentum<T> k2mu,
 /* squared ME2, open polarizations                  */
 /****************************************************/
 
+// compute aa -> ffbar ME2 with open polarizations;
 // arguments are weyl spinors
 template <typename T, wvdw::polindex P1, wvdw::polindex P2, wvdw::polindex P3, wvdw::polindex P4>
 WVDW_HD T me2(wvdw::spinor<T, wvdw::index::l> k1, wvdw::spinor<T, wvdw::index::l> k2,
@@ -100,14 +102,16 @@ WVDW_HD T me2(wvdw::spinor<T, wvdw::index::l> k1, wvdw::spinor<T, wvdw::index::l
 }
 
 /****************************************************/
-/* squared ME2, is polarizations summed             */
+/* squared ME2, IS polarizations averaged           */
 /****************************************************/
 
+// compute aa -> ffbar ME2 with IS polarizations averaged;
 // arguments are weyl spinors
 template <typename T, wvdw::polindex P3, wvdw::polindex P4>
 WVDW_HD T me2_ss_is(wvdw::spinor<T, wvdw::index::l> k1, wvdw::spinor<T, wvdw::index::l> k2,
                     wvdw::eigenkappas<T> kaps, wvdw::eigenkappas<T> kapsp,
                     T pk1, T pk2, T mf, T Qf, T e) {
+
     T res = me2<T, wvdw::polindex::p, wvdw::polindex::p, P3, P4>(k1, k2, kaps, kapsp, pk1, pk2, mf, Qf, e)
           + me2<T, wvdw::polindex::p, wvdw::polindex::m, P3, P4>(k1, k2, kaps, kapsp, pk1, pk2, mf, Qf, e)
           + me2<T, wvdw::polindex::m, wvdw::polindex::p, P3, P4>(k1, k2, kaps, kapsp, pk1, pk2, mf, Qf, e)
@@ -117,9 +121,10 @@ WVDW_HD T me2_ss_is(wvdw::spinor<T, wvdw::index::l> k1, wvdw::spinor<T, wvdw::in
 }
 
 /****************************************************/
-/* squared ME2, is/fs polarizations summed/averaged */
+/* squared ME2, IS/FS polarizations averaged/summed */
 /****************************************************/
 
+// compute aa -> ffbar ME2 with IS/FS polarizations averaged/summed;
 // arguments are weyl spinors
 template <typename T>
 WVDW_HD T me2_ss(wvdw::spinor<T, wvdw::index::l> k1, wvdw::spinor<T, wvdw::index::l> k2,
@@ -131,7 +136,8 @@ WVDW_HD T me2_ss(wvdw::spinor<T, wvdw::index::l> k1, wvdw::spinor<T, wvdw::index
          + me2_ss_is<T, wvdw::polindex::m, wvdw::polindex::m>(k1, k2, kaps, kapsp, pk1, pk2, mf, Qf, e);
 }
 
-// wrapper: arguments are momenta
+// compute aa -> ffbar ME2 with IS/FS polarizations averaged/summed, wrapper;
+// arguments are momenta
 template <typename T>
 WVDW_HD T me2_ss(wvdw::momentum<T> k1mu, wvdw::momentum<T> k2mu,
                  wvdw::momentum<T> pmu, wvdw::momentum<T> ppmu,

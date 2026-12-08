@@ -5,7 +5,9 @@
 #include "special_cases.hpp"
 #include <wvdw/wavefunctions.hpp>
 
-// dirac spinor wave functions
+/****************************************************/
+/* dirac spinor wave functions                      */
+/****************************************************/
 
 template <typename T, wvdw::diracsign S, wvdw::diracindex I>
 void test_diracspinor_weyl(wvdw::momentum<T> k, T m) {
@@ -86,7 +88,9 @@ void test_diracspinor_mf(wvdw::momentum<T> k, T m) {
     check_precision("<phi,psi>=+-mf", "psi-2",    abs(contract(dirac_psi_mintwo.phi,    conj(dirac_psi_mintwo.psi))    + wvdw::complex<T>{m, T(0)}), 10);
 }
 
-// polarization vector wave functions
+/****************************************************/
+/* polarization vector wave functions               */
+/****************************************************/
 
 template <typename T, wvdw::polindex I, wvdw::polkin K>
 void test_polarization_kg_massless(wvdw::momentum<T> k, wvdw::momentum<T> g) {

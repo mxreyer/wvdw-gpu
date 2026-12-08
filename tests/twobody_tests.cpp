@@ -5,11 +5,6 @@
 #include "special_cases.hpp"
 #include <mcps/twobody.hpp>
 
-//template <typename T>
-//void test_() {
-//    check_precision("", "", abs(), 10);
-//}
-
 template <typename T>
 void test_energy_cons(wvdw::momentum<T> p1mu, wvdw::momentum<T> p2mu, T sqrts) {
     check_precision("energy conservation", "", abs(p1mu.zero + p2mu.zero - sqrts)/sqrts, 10);

@@ -11,11 +11,6 @@
 #include <mcps/montecarlo.hpp>
 #include <procs/aa_ffbar.hpp>
 
-//template <typename T>
-//void test_() {
-//    check_precision("", "", abs(), 10);
-//}
-
 template <typename T>
 void test_lit_me2(wvdw::momentum<T> k1mu, wvdw::momentum<T> k2mu,
                   wvdw::momentum<T> pmu, wvdw::momentum<T> ppmu,
@@ -106,6 +101,7 @@ void test_mc_totxs(T sqrts, T mf, T Qf, T e) {
 // are the same; we can compare the results of the two types one-to-one
 template <typename T, wvdw::polindex P1, wvdw::polindex P2, wvdw::polindex P3, wvdw::polindex P4>
 void run_all(std::mt19937 gen) {
+
     using std::sqrt;
 
     for (int i = 0; i < 100; ++i) {

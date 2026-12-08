@@ -40,6 +40,7 @@ WVDW_HD spinor<T, lower_ind(I)> lower(spinor<T, I> phi) {
     return {-phi.two, phi.one};
 }
 
+// contract two spinors
 template <typename T, index I, index J>
 WVDW_HD complex<T> contract(spinor<T, I> phi, spinor<T, J> psi) {
     static_assert(is_contractable(I, J), "contract needs matching indices (upper and lower, both (un)dotted)");
@@ -52,21 +53,25 @@ WVDW_HD complex<T> operator*(spinor<T, I> phi, spinor<T, I> psi) {
     return phi.one*psi.two - phi.two*psi.one;
 }
 
-// spinor product with complex
+// multiply spinor product with complex from left
 template <typename T, index I>
 WVDW_HD spinor<T, I> operator*(complex<T> z, spinor<T, I> phi) {
     return {z*phi.one, z*phi.two};
 }
+
+// multiply spinor product with complex from right
 template <typename T, index I>
 WVDW_HD spinor<T, I> operator*(spinor<T, I> phi, complex<T> z) {
     return {phi.one*z, phi.two*z};
 }
 
-// spinor product with real
+// multiply spinor product with real from left
 template <typename T, index I>
 WVDW_HD spinor<T, I> operator*(T r, spinor<T, I> phi) {
     return {r*phi.one, r*phi.two};
 }
+
+// multiply spinor product with real from right
 template <typename T, index I>
 WVDW_HD spinor<T, I> operator*(spinor<T, I> phi, T r) {
     return {phi.one*r, phi.two*r};
