@@ -5,6 +5,8 @@ compile_commands.json
 *.ncu-rep
 *.nsys-rep
 .DS_Store
+.vscode
+.clangd
 
 # Private planning notes, not for the public repo
 wvdw-gpu-handoff.md
