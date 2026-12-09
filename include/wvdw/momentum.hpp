@@ -3,8 +3,8 @@
 
 #include <wvdw/config.hpp>
 #include <wvdw/tensor.hpp>
-#include <limits>
 #include <cmath>
+#include <cfloat>
 
 namespace wvdw {
 
@@ -98,7 +98,12 @@ template <typename T>
 WVDW_HD eigensystem<T> vec2eigen(momentum<T> k, T m) {
     using std::sqrt;
     using std::hypot;
-    T eps(std::numeric_limits<T>::epsilon());
+    T eps;
+    if constexpr (sizeof(T) == sizeof(float)) {
+        eps = FLT_EPSILON;
+    } else {
+        eps = DBL_EPSILON;
+    }
     // particle at rest
     auto kabs = spatnorm(k);
     if (kabs <= eps*m) {

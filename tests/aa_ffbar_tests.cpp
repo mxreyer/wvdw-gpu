@@ -84,12 +84,13 @@ T breit_wheeler_totxs(T sqrts, T mf, T Qf, T alpha) {
 
 template <typename T>
 void test_mc_totxs(T sqrts, T mf, T Qf, T e) {
-    auto integrand = [mf, Qf, e](wvdw::momentum<T> k1mu, wvdw::momentum<T> k2mu,
-                                 wvdw::momentum<T> pmu, wvdw::momentum<T> ppmu) {
-        return me2_ss<T>(k1mu, k2mu, pmu, ppmu, mf, Qf, e);
-    };
-    auto event_weight = mcps::mk_event_weight_function<T>(integrand, mf, mf, sqrts, 12345);
-    auto mcres = mcps::mcint<T>(event_weight, 1000000);
+    //auto integrand = [mf, Qf, e](wvdw::momentum<T> k1mu, wvdw::momentum<T> k2mu,
+    //                             wvdw::momentum<T> pmu, wvdw::momentum<T> ppmu) {
+    //    return me2_ss<T>(k1mu, k2mu, pmu, ppmu, mf, Qf, e);
+    //};
+    me2_ss_integrand<T> integrand{mf, Qf, e};
+    mcps::event_weight ew{integrand, sqrts, mf, mf, 12345};
+    auto mcres = mcps::mcint(ew, 1000000);
     double mean_pb  = mcps::fluxfac(sqrts)*mcps::meanw(mcres);
     double err_pb   = mcps::fluxfac(sqrts)*mcps::err(mcres);
     double expected = breit_wheeler_totxs(sqrts, mf, Qf, e*e/T(4)/T(M_PI));

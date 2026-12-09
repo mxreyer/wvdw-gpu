@@ -12,4 +12,7 @@ WVDW_HD T kallenlbdfact(T sqrta, T sqrtb, T sqrtc) {
          * (sqrta - sqrtb + sqrtc)*(sqrta + sqrtb - sqrtc);
 }
 
+template <typename T>
+WVDW_HD T nonneg(T x) { return x < T(0) ? T(0) : x; }
+
 } // namespace mcps

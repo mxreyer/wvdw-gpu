@@ -135,7 +135,6 @@ void test_polarization_gaugeshift_massless(wvdw::momentum<T> k, wvdw::momentum<T
     using std::abs;
     using std::sqrt;
     using std::round;
-    using std::max;
     auto kmat = vec2tensor(k);
     auto kspin = vec2eigenkap(k, T(0)).kap1;
     auto g1spin = vec2eigenkap(g1, T(0)).kap1;

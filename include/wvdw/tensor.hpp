@@ -5,7 +5,6 @@
 #include <wvdw/complex.hpp>
 #include <wvdw/spinor.hpp>
 #include <cassert>
-#include <limits>
 
 namespace wvdw {
 
@@ -160,8 +159,7 @@ WVDW_HD complex<T> component(tensor<T, I, J> k, int i, int j) {
     } else if (i == 1 && j == 1) {
         return k.twotwo;
     } else {
-        const T qnan = std::numeric_limits<T>::quiet_NaN();
-        return complex<T>{qnan, qnan};
+        return complex<T>{T(NAN), T(NAN)};
     }
 }
 

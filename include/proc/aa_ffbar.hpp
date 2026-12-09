@@ -1,4 +1,4 @@
-// procs/aa_ffbar.hpp
+// proc/aa_ffbar.hpp
 #pragma once
 
 #include <wvdw/config.hpp>
@@ -150,3 +150,15 @@ WVDW_HD T me2_ss(wvdw::momentum<T> k1mu, wvdw::momentum<T> k2mu,
     auto kapsp = vec2eigenkap(ppmu, mf);
     return me2_ss<T>(k1, k2, kaps, kapsp, pk1, pk2, mf, Qf, e);
 }
+
+// compute aa -> ffbar ME2 with IS/FS polarizations averaged/summed, wrapper;
+// struct that holds parameters mf, Qf, e and a function whose arguments are
+// only the momenta, so it can be used as monte carlo integrand
+template <typename T>
+struct me2_ss_integrand {
+    T mf, Qf, e;
+    WVDW_HD T operator()(wvdw::momentum<T> k1mu, wvdw::momentum<T> k2mu,
+                       wvdw::momentum<T> pmu, wvdw::momentum<T> ppmu) const {
+        return me2_ss(k1mu, k2mu, pmu, ppmu, mf, Qf, e);
+    }
+};
