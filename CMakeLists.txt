@@ -22,12 +22,21 @@ else()
   set(WVDW_HAVE_CUDA OFF)
 endif()
 
+if(NOT EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/external/random123/include/Random123/philox.h)
+  message(FATAL_ERROR "Random123 missing: run 'git submodule update --init'")
+endif()
+
 add_library(wvdw INTERFACE)
 target_include_directories(wvdw INTERFACE ${CMAKE_CURRENT_SOURCE_DIR}/include)
+
 add_library(mcps INTERFACE)
 target_include_directories(mcps INTERFACE ${CMAKE_CURRENT_SOURCE_DIR}/include)
+target_include_directories(mcps SYSTEM INTERFACE ${CMAKE_CURRENT_SOURCE_DIR}/external/random123/include)
+target_link_libraries(mcps INTERFACE wvdw)
+
 add_library(proc INTERFACE)
 target_include_directories(proc INTERFACE ${CMAKE_CURRENT_SOURCE_DIR}/include)
+target_link_libraries(proc INTERFACE wvdw)
 
 if(MSVC)
   set(WVDW_WARNINGS /W4)
@@ -52,6 +61,9 @@ foreach(test IN ITEMS
   target_compile_options(${test} PRIVATE ${WVDW_WARNINGS})
   add_test(NAME ${test} COMMAND ${test})
 endforeach()
+target_link_libraries(twobody_tests PRIVATE mcps)
+target_link_libraries(montecarlo_tests PRIVATE mcps)
+target_link_libraries(aa_ffbar_tests PRIVATE mcps proc)
 
 # Step 2: GPU targets (added once the sources exist).
 if(WVDW_HAVE_CUDA)

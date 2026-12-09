@@ -93,7 +93,7 @@ void test_mc_totxs(T sqrts, T mf, T Qf, T e) {
     auto mcres = mcps::mcint(ew, 1000000);
     double mean_pb  = mcps::fluxfac(sqrts)*mcps::meanw(mcres);
     double err_pb   = mcps::fluxfac(sqrts)*mcps::err(mcres);
-    double expected = breit_wheeler_totxs(sqrts, mf, Qf, e*e/T(4)/T(M_PI));
+    double expected = T(breit_wheeler_totxs<double>(sqrts, mf, Qf, e*e/T(4)/T(M_PI)));
     check_stat_pull("mc totxs", "", T(abs(mean_pb - expected)), T(err_pb), 3);
 }
 

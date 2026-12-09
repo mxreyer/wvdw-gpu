@@ -20,17 +20,24 @@ helicity amplitudes of massive particles*, Phys. Rev. D 59 (1998) 016007,
 ## Structure
 
 ```
-include/wvdw/   header-only __host__ __device__ spinor library (float/double)
-include/mcps/   phase space and monte carlo integration
-procs/          γγ → f f̄: generic contraction (A) and compact closed form (B)
-src/            kernel launches, reduction
-tests/          unit tests (host) and amplitude checks (device)
-bench/          profiling scripts and results
+include/wvdw/      header-only __host__ __device__ spinor library (float/double)
+include/mcps/      phase space and monte carlo integration
+include/proc/      γγ → f f̄: generic contraction (A) and compact closed form (B)
+external/random123 submodule, for philox random numbers
+src/               kernel launches, reduction
+tests/             unit tests (host) and amplitude checks (device)
+bench/             profiling scripts and results
 ```
+
+## Dependencies
+
+- [random123 (D. E. Shaw Research)](https://github.com/DEShawResearch/random123) for counter-based Philox random numbers, usable on CPU and GPU. Included as a submodule under `external/random123` after `git clone --recursive` or `git submodule update --init`. BSD-style licence, see `external/random123/LICENSE`.
 
 ## Building
 
 ```sh
+git clone --recursive https://github.com/mxreyer/wvdw-gpu.git
+cd wvdw-gpu
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
 cmake --build build
 ctest --test-dir build --output-on-failure
