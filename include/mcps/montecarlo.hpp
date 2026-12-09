@@ -84,14 +84,14 @@ WVDW_HD void uniform_random_vars(T (&u)[D], unsigned long long seed, unsigned lo
     r123::Philox4x32 rng;
 
     // split 64 bit event_index into two 32 bit integers
-    uint64_t idx    = static_cast<uint64_t>(event_index); 
+    uint64_t idx    = static_cast<uint64_t>(event_index);
     uint32_t idx_lo = static_cast<uint32_t>(idx);         // low  32 bits
-    uint32_t idx_hi = static_cast<uint32_t>(idx >> 32);   // high 32 bits 
+    uint32_t idx_hi = static_cast<uint32_t>(idx >> 32);   // high 32 bits
 
     // split 64 bit seed into two 32 bit integers
-    uint64_t sd     = static_cast<uint64_t>(seed); 
+    uint64_t sd     = static_cast<uint64_t>(seed);
     uint32_t sd_lo  = static_cast<uint32_t>(sd);          // low  32 bits
-    uint32_t sd_hi  = static_cast<uint32_t>(sd >> 32);    // high 32 bits 
+    uint32_t sd_hi  = static_cast<uint32_t>(sd >> 32);    // high 32 bits
 
     // each philox call gives us two random 64 bit integers (see below),
     // so for D random numbers we need to call it ceil(D/2) times
@@ -138,7 +138,6 @@ struct event_weight {
 // deduction guide
 template <typename T, typename F>
 event_weight(F, T, T, T, unsigned long long) -> event_weight<T, F>;
-
 
 // compute monte carlo integral of a function f, which is wrapped into
 // event_weight; it returns the weight of event i by generating a random
