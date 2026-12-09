@@ -38,6 +38,64 @@ void test_merge_onetwo() {
 }
 
 template <typename T>
+void test_philox_purity(unsigned long long seed) {
+    const int ntest(1000);
+    bool ok(true);
+    T u1[ntest][5], u2[ntest][5];
+    // go forward through the indices
+    for (int n=0; n<ntest; n++) {
+        mcps::uniform_random_vars(u1[n], seed, n);
+    }
+    // go backward through the indices
+    for (int n=0; n<ntest; n++) {
+        mcps::uniform_random_vars(u2[ntest-n-1], seed, ntest-n-1);
+    }
+    // compare
+    for (int n=0; n<ntest; n++) {
+        for (int i=0; i<5; i++) {
+            if (u1[n][i] != u2[n][i]) {ok = false;}
+        }
+    }
+    check_true<T>("philox purity", "", ok); // must hold exactly
+}
+
+void test_philox_flt_v_dbl(unsigned long long seed) {
+    const int ntest(1000);
+    bool ok(true);
+    float u_flt[5];
+    double u_dbl[5];
+    for (int n=0; n<ntest; n++) {
+        mcps::uniform_random_vars(u_flt , seed, n);
+        mcps::uniform_random_vars(u_dbl , seed, n);
+        for (int i=0; i<5; i++) {
+            if (u_flt[i] != float(u_dbl[i])) {ok = false;}
+        }
+    }
+    check_true<float>("philox float vs double", "", ok); // must hold exactly
+}
+
+template <typename T>
+void test_philox_range(unsigned long long seed) {
+    const int ntest(100000);
+    T umin(1), umax(0);
+    T u[5];
+    for (int n=0; n<ntest; n++) {
+        mcps::uniform_random_vars(u, seed, n);
+        for (int i=0; i<5; i++) {
+            umin = std::min(umin, u[i]);
+            umax = std::max(umax, u[i]);
+        }
+    }
+    bool ok(true);
+    if constexpr (std::is_same_v<T, float>) {
+        ok = (umin > T(0) && umax <= T(1));
+    } else {
+        ok = (umin > T(0) && umax < T(1));
+    }
+    check_true<T>("philox range", "", ok);
+}
+
+template <typename T>
 void test_mc_vol(T sqrts, T m1, T m2) {
     auto integrand = [](wvdw::momentum<T>, wvdw::momentum<T>,
                         wvdw::momentum<T>, wvdw::momentum<T>) {
@@ -60,6 +118,10 @@ void run_all() {
 
     test_merge_onetwo<double, T>();
 
+    test_philox_purity<T>(1234);
+
+    test_philox_range<T>(1234);
+
     test_mc_vol<T>(1000, 123, 394);
 
 }
@@ -69,7 +131,11 @@ int main() {
     run_all<float>();
     run_all<double>();
 
+    test_philox_flt_v_dbl(1234);
+
     print_precision_table();
+    //print_stat_pull_table();
+    print_bool_table();
 
     std::cout << failures << " failures\n";
     return failures == 0 ? 0 : 1;
