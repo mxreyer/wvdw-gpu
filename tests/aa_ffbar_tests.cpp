@@ -9,7 +9,7 @@
 #include <mcps/initialstate.hpp>
 #include <mcps/twobody.hpp>
 #include <mcps/montecarlo.hpp>
-#include <procs/aa_ffbar.hpp>
+#include <proc/aa_ffbar.hpp>
 
 template <typename T>
 void test_lit_me2(wvdw::momentum<T> k1mu, wvdw::momentum<T> k2mu,
