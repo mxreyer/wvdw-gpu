@@ -1,0 +1,3 @@
+[submodule "external/random123"]
+	path = external/random123
+	url = https://github.com/DEShawResearch/random123.git
