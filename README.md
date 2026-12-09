@@ -21,8 +21,9 @@ helicity amplitudes of massive particles*, Phys. Rev. D 59 (1998) 016007,
 
 ```
 include/wvdw/   header-only __host__ __device__ spinor library (float/double)
+include/mcps/   phase space and monte carlo integration
 procs/          γγ → f f̄: generic contraction (A) and compact closed form (B)
-src/            phase space, kernel launches, reduction
+src/            kernel launches, reduction
 tests/          unit tests (host) and amplitude checks (device)
 bench/          profiling scripts and results
 ```
@@ -40,16 +41,22 @@ CUDA targets are built only when a CUDA compiler is found
 
 ## Validation
 
-Host-side unit tests for the library (`ctest --test-dir build`). Every identity is
-checked in `float` and `double` on **the same inputs**: 100 random objects per test
-are drawn once in `double` (fixed seed) and converted to the type under test. For
-momenta the draw is followed by special cases: on-axis, near-axis (transverse momentum
-of order 1, 10, 100, 1000 × machine epsilon, the region where the naive
-`1 - cos θ` cancels) and at rest, which are built directly in the type under test.
+Host-side tests for the spinor library, phase space, Monte Carlo integration and the
+γγ → f f̄ amplitude (`ctest --test-dir build`). Identities are checked in `float` and
+`double` on **the same inputs**: random objects (100 per test) are drawn once in
+`double` (fixed seed) and converted to the type under test. Some draws are replaced by
+special cases, built directly in the type under test:
 
-Errors are the largest **absolute** deviation from the expected value over all draws,
-in units of the machine epsilon of the respective type
-(`float`: 1.19e-7, `double`: 2.22e-16). The tolerance is a fixed multiple of epsilon.
+- momenta: on-axis, near-axis (transverse momentum of order 1, 10, 100, 1000 × machine
+  epsilon, the region where the naive `1 - cos θ` cancels) and at rest;
+- two-body phase space: very high energy, just above threshold, final state close to the
+  beam axis and tiny masses.
+
+Errors are the largest deviation from the expected value over all draws, in units of
+the machine epsilon of the respective type (`float`: 1.19e-7, `double`: 2.22e-16).
+The deviation is **absolute** for the library checks and the accumulator checks, and
+**relative** for `twobody`, `mc volume` and `aa_ffbar` (for amplitudes, normalised to
+|a| + |b| + their natural coupling size). The tolerance is a fixed multiple of epsilon.
 A test fails if the error exceeds it or is NaN.
 
 | file | check | float max (× ε) | double max (× ε) | allowed (× ε) |
@@ -62,6 +69,7 @@ A test fails if the error exceeds it or is NaN.
 | complex | real times complex | 0.00 | 0.00 | 10 |
 | complex | real division | 0.71 | 0.50 | 10 |
 | complex | unary minus | 0.00 | 0.00 | 10 |
+| spinor | sign convention of ⟨φψ⟩ | 0.00 | 0.00 | 10 |
 | spinor | ⟨φψ⟩ = −⟨ψφ⟩ | 1.00 | 1.00 | 10 |
 | spinor | dotted product | 1.00 | 1.00 | 10 |
 | spinor | Schouten identity | 3.16 | 2.69 | 20 |
@@ -71,6 +79,7 @@ A test fails if the error exceeds it or is NaN.
 | momentum | unit vector products | 0.00 | 0.00 | 10 |
 | momentum | commutes, associative with scalars | 1.57 | 1.08 | 10 |
 | momentum | scalar division | 0.50 | 1.00 | 10 |
+| momentum | squared spatial norm | 0.00 | 0.00 | 10 |
 | momentum | k² = 0 for lightlike k | 2.46 | 1.65 | 10 |
 | momentum | √(k²) = m | 4.56 | 5.75 | 10 |
 | momentum | K_ȦB: lower / upper / full contraction | 0.00 | 0.00 | 10 |
@@ -84,10 +93,33 @@ A test fails if the error exceeds it or is NaN.
 | wavefunctions | massless polarisation: Klein–Gordon, k·ε = 0 | 7.21 | 4.00 | 100 |
 | wavefunctions | massless polarisation: gauge shift ∝ k | 12.21 | 12.03 | 100 |
 | wavefunctions | massless polarisation: normalisation | 48.00 | 16.49 | 100 |
+| twobody | energy conservation | 0.50 | 0.50 | 10 |
+| twobody | momenta on shell | 3.28 | 2.52 | 10 |
+| montecarlo | accumulator mean and variance | — | 0.00 | 10 |
+| montecarlo | merged accumulators: mean and variance | — | 0.00 | 10 |
+| montecarlo | mc volume: two-body phase space | 0.69 | 6.67 | 10 |
+| aa_ffbar | unpolarised \|M\|² = analytic formula | 14.72 | 7.64 | 30 |
+| aa_ffbar | parity | 0.51 | 0.47 | 10 |
+| aa_ffbar | CP | 1.74 | 1.53 | 10 |
+| aa_ffbar | Bose symmetry | 0.78 | 0.72 | 10 |
+| aa_ffbar | rotation about the beam axis | 4.94 | 4.75 | 20 |
+
+Parity, CP, Bose symmetry and rotation are checked for all 16 helicity configurations.
+
+The total cross section is a statistical test, so its deviation is given in units of
+the Monte Carlo error σ. It integrates the unpolarised |M|² over 10⁶ events at
+√s = 1000 GeV for m_f = 162 and 479 GeV and compares with the Breit–Wheeler formula:
+
+| file | check | float max (× σ) | double max (× σ) | allowed (× σ) |
+|---|---|--:|--:|--:|
+| aa_ffbar | total cross section | 0.36 | 0.36 | 3 |
 
 Notes:
 
-- Rows that show `0.00` are exact by construction (sign flips, index shuffling).
+- Rows that show `0.00` involve only exact operations (sign flips, index shuffling,
+  small representable numbers).
+- The accumulator rows have no `float` value: sums are always accumulated in `double`,
+  also for `float` weights, and checked against the `double` epsilon.
 - The polarisation checks have a larger tolerance because their conditioning depends on
   the gauge spinor. The polarisation vectors scale as 1/|⟨gk⟩|, so with
   r = |⟨gk⟩| / (|g||k|) the rounding error of the normalisation is amplified by about
