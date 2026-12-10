@@ -72,6 +72,7 @@ void test_rotation(wvdw::momentum<T> k1mu, wvdw::momentum<T> k2mu,
     check_precision("rotation", "", abs(res1 - res2)/denom, 20);
 }
 
+// see doi: 10.1103/PhysRev.155.1404
 template <typename T>
 T breit_wheeler_totxs(T sqrts, T mf, T Qf, T alpha) {
     T beta  = sqrt(T(1) - T(4)*mf*mf/sqrts/sqrts);
