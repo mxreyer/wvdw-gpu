@@ -9,13 +9,13 @@ helicity amplitudes of massive particles*, Phys. Rev. D 59 (1998) 016007,
 
 ## Motivation
 
-This is a small personal project for learning how to write GPU code. I wanted to
-pick a nontrivial topic that I am already familiar with: in the computation of
-cross sections for high-energy processes with Monte Carlo techniques, one computes
+This is a small personal project for learning how to write GPU code.
+I picked a nontrivial topic that I am already familiar with: in the
+Monte Carlo integration of cross sections for high-energy processes, one computes
 the same amplitudes for a large number of random phase-space points. This
 problem is suitable for _single instruction, multiple threads (SIMT)_ processing
 on a GPU. As the goal is performant code, the amplitude formulas should be
-efficient as well. The Weyl–van-der-Waerden formalism is known
+efficient as well: the Weyl–van-der-Waerden formalism is known
 to produce compact analytical results for low-multiplicity processes that are
 straightforward to evaluate.
 
@@ -24,11 +24,12 @@ Learning is guided by Claude Code, but the code is written by myself.
 ## Structure
 
 ```
-include/wvdw/      header-only __host__ __device__ spinor library (float/double)
-include/mcps/      phase space and monte carlo integration (float/double)
-include/proc/      γγ → ff̄: generic contraction (todo) and compact closed form
+include/           header-only __host__ __device__ libraries, float/double
+include/wvdw/      spinor library
+include/mcps/      phase space and Monte Carlo integration
+include/proc/      γγ → ff̄: compact closed form (done), generic contraction (todo)
 external/random123 submodule, for philox random numbers
-src/               kernel launches, reduction (todo)
+src/               kernel launches (todo), reduction (todo)
 tests/             unit tests and amplitude checks
 bench/             profiling scripts and results (todo)
 ```
@@ -56,13 +57,13 @@ CUDA targets are built only when a CUDA compiler is found
 ## Validation
 
 Host-side tests for the spinor library, phase space, Monte Carlo integration and the
-γγ → ff̄ amplitude (`ctest --test-dir build`). Identities from the paper are checked
+`γγ → ff̄` amplitude (`ctest --test-dir build`). Identities from the paper are checked
 in `float` and `double` on the same inputs.
 
 Parity, CP, Bose symmetry and rotation are checked for all 16 helicity configurations
-of the amplitude for γγ → ff̄.
+of the amplitude for `γγ → ff̄`.
 
-The total γγ → ff̄ cross section (obtained via MC integration) is cross-checked
+The total `γγ → ff̄` cross section (obtained via MC integration) is cross-checked
 against the Breit–Wheeler formula.
 
 Device-side test: (todo)
@@ -74,3 +75,8 @@ Device-side test: (todo)
      CPU baseline. Details in bench/results.md. -->
 
 (todo)
+
+## License
+
+MIT, see [LICENSE](LICENSE). The bundled `external/random123` submodule has its own
+BSD-style licence.
