@@ -46,10 +46,10 @@ int main() {
     check(cudaFree(d_out));
 
     double cpu_result(0.);
-    std::printf("GPU - CPU = ...\n");
-    std::printf("-----------------------\n");
+    double max_rel_diff(0.);
     for (unsigned long long i=0; i<n; i++) {
         cpu_result = ew(i);
-        std::printf("%.17g - %.17g = %.17g\n", h_out[i], cpu_result, h_out[i]-cpu_result);
+        max_rel_diff = std::max(max_rel_diff, abs(h_out[i]-cpu_result)/cpu_result);
     }
+    std::printf("max (GPU-CPU)/CPU = %.17g\n", max_rel_diff);
 }
