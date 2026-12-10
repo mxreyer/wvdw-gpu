@@ -1,6 +1,7 @@
 // proc/aa_ffbar.hpp
 #pragma once
 
+#include <cmath>
 #include <wvdw/config.hpp>
 #include <wvdw/index.hpp>
 #include <wvdw/complex.hpp>
@@ -162,3 +163,20 @@ struct me2_ss_integrand {
         return me2_ss(k1mu, k2mu, pmu, ppmu, mf, Qf, e);
     }
 };
+
+/****************************************************/
+/* Breit-Wheeler reference for total XS             */
+/****************************************************/
+
+// see doi: 10.1103/PhysRev.155.1404
+template <typename T>
+WVDW_HD T breit_wheeler_totxs(T sqrts, T mf, T Qf, T alpha) {
+    using std::sqrt;
+    using std::log;
+    T beta  = sqrt(T(1) - T(4)*mf*mf/sqrts/sqrts);
+    T beta2 = beta*beta;
+    return Qf*Qf*(T(M_PI)*alpha*alpha/mf/mf/T(2))*(T(1) - beta2)*(
+        (T(3) - beta2*beta2)*log((T(1) + beta)/(T(1) - beta))
+        - T(2)*beta*(T(2) - beta2)
+    );
+}

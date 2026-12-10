@@ -72,31 +72,16 @@ void test_rotation(wvdw::momentum<T> k1mu, wvdw::momentum<T> k2mu,
     check_precision("rotation", "", abs(res1 - res2)/denom, 20);
 }
 
-// see doi: 10.1103/PhysRev.155.1404
-template <typename T>
-T breit_wheeler_totxs(T sqrts, T mf, T Qf, T alpha) {
-    T beta  = sqrt(T(1) - T(4)*mf*mf/sqrts/sqrts);
-    T beta2 = beta*beta;
-    return Qf*Qf*(T(M_PI)*alpha*alpha/mf/mf/T(2))*(T(1) - beta2)*(
-        (T(3) - beta2*beta2)*log((T(1) + beta)/(T(1) - beta))
-        - T(2)*beta*(T(2) - beta2)
-    );
-}
-
 template <typename T>
 void test_mc_totxs(T sqrts, T mf, T Qf, T e) {
-    //auto integrand = [mf, Qf, e](wvdw::momentum<T> k1mu, wvdw::momentum<T> k2mu,
-    //                             wvdw::momentum<T> pmu, wvdw::momentum<T> ppmu) {
-    //    return me2_ss<T>(k1mu, k2mu, pmu, ppmu, mf, Qf, e);
-    //};
     me2_ss_integrand<T> integrand{mf, Qf, e};
     mcps::event_weight ew{integrand, sqrts, mf, mf, 12345};
     auto mcres = mcps::mcint(ew, 1000000);
-    double mean_pb  = mcps::fluxfac(sqrts)*mcps::meanw(mcres);
-    double err_pb   = mcps::fluxfac(sqrts)*mcps::err(mcres);
+    double mean_pb  = mcps::pb_conv_fac*mcps::fluxfac(sqrts)*mcps::meanw(mcres);
+    double err_pb   = mcps::pb_conv_fac*mcps::fluxfac(sqrts)*mcps::err(mcres);
     // compute ref value in double precision
-    double expected = breit_wheeler_totxs<double>(sqrts, mf, Qf, double(e)*e/4/M_PI);
-    check_stat_pull("mc totxs", "", T(abs(mean_pb - expected)), T(err_pb), 3);
+    double expected_pb = mcps::pb_conv_fac*breit_wheeler_totxs<double>(sqrts, mf, Qf, double(e)*e/4/M_PI);
+    check_stat_pull("mc totxs", "", T(abs(mean_pb - expected_pb)), T(err_pb), 3);
 }
 
 // run all tests

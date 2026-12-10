@@ -24,7 +24,6 @@ void check(cudaError_t err) {
     }
 }
 
-
 template <typename Tgpu, typename Tcpu>
 void run_gpu_vs_cpu() {
 
@@ -56,18 +55,39 @@ void run_gpu_vs_cpu() {
     cudaEventCreate(&start); cudaEventCreate(&stop);
     cudaEventRecord(start);
 
-    event_weight_kernel<<<(n + 255) / 256, 256>>>(ew_gpu, d_gpures, n);  // 256 threads per block, enough blocks to cover n
+    const int n_rep=100;
+    for (int r=0; r<n_rep; r++) {
+        event_weight_kernel<<<(n + 255) / 256, 256>>>(ew_gpu, d_gpures, n);  // 256 threads per block, enough blocks to cover n
+    }
 
     cudaEventRecord(stop);
     check(cudaGetLastError());         // was kernel launch accepted?
     check(cudaEventSynchronize(stop)); // wait for kernel; ran without errors?
     float gpu_ms = 0;
     cudaEventElapsedTime(&gpu_ms, start, stop);
+    gpu_ms /= n_rep;
     cudaEventDestroy(start);
     cudaEventDestroy(stop);
 
+    // copy data back and accumulate XS on cpu
+    auto t0_acc = std::chrono::steady_clock::now();
+    
     check(cudaMemcpy(h_gpures.data(), d_gpures, n * sizeof(Tgpu),
                      cudaMemcpyDeviceToHost));
+
+    mcps::mcres<double> res_gpu; // accumulate in double regardless of T
+    for (unsigned long long i = 0; i < n; i++) {
+        add(res_gpu, h_gpures[i]);
+    }
+
+    double pbfac=mcps::pb_conv_fac;
+    double fxfac=mcps::fluxfac(sqrts_dbl);
+    double mean_pb_gpu  = pbfac*fxfac*mcps::meanw(res_gpu);
+    double err_pb_gpu   = pbfac*fxfac*mcps::err(res_gpu);
+
+    auto t1_acc = std::chrono::steady_clock::now();
+    double mc_acc_ms = std::chrono::duration<double, std::milli>(t1_acc - t0_acc).count();
+
     check(cudaFree(d_gpures));
 
     /****************************************************/
@@ -76,12 +96,20 @@ void run_gpu_vs_cpu() {
 
     std::vector<Tcpu> h_cpures(n);
 
-    auto t0 = std::chrono::steady_clock::now();
+    auto t0_cpu = std::chrono::steady_clock::now();
     for (unsigned long long i=0; i<n; i++) {
         h_cpures[i] = ew_cpu(i);
     }
-    auto t1 = std::chrono::steady_clock::now();
-    double cpu_ms = std::chrono::duration<double, std::milli>(t1 - t0).count();
+    auto t1_cpu = std::chrono::steady_clock::now();
+    double cpu_ms = std::chrono::duration<double, std::milli>(t1_cpu - t0_cpu).count();
+
+    // accumulate XS on cpu
+    mcps::mcres<double> res_cpu; // accumulate in double regardless of T
+    for (unsigned long long i = 0; i < n; i++) {
+        add(res_cpu, h_cpures[i]);
+    }
+    double mean_pb_cpu  = pbfac*fxfac*mcps::meanw(res_cpu);
+    double err_pb_cpu   = pbfac*fxfac*mcps::err(res_cpu);
 
     /****************************************************/
     /* summarize                                        */
@@ -93,12 +121,19 @@ void run_gpu_vs_cpu() {
         max_rel_diff = std::max(max_rel_diff, std::abs((double)h_gpures[i]-(double)h_cpures[i])/(double)h_cpures[i]);
     }
 
-    std::printf("max (GPU-CPU)/CPU = %.17g\n", max_rel_diff);
-    std::printf("GPU time:    %.3g ms\n", gpu_ms);
-    std::printf("CPU time:    %.3g ms\n", cpu_ms);
-    std::printf("speedup:     %.3g x\n",  cpu_ms/gpu_ms);
-    std::printf("bad gpu pts: %llu\n",    n_bad);
+    std::printf("max (GPU-CPU)/CPU =  %.17g\n",   max_rel_diff);
+    std::printf("GPU time:            %.3g ms\n", gpu_ms);
+    std::printf("CPU time:            %.3g ms\n", cpu_ms);
+    std::printf("speedup:             %.3g x\n",  cpu_ms/gpu_ms);
+    std::printf("copy and sum on CPU: %.3g ms\n", mc_acc_ms);
+    std::printf("bad gpu pts:         %llu\n",    n_bad);
 
+    // Breit-Wheeler result
+    double bw_pb = mcps::pb_conv_fac*breit_wheeler_totxs<double>(sqrts_dbl, mf_dbl, Qf_dbl, alpha_dbl);
+
+    std::printf("XS (BW):  %.7g           pb\n", bw_pb);
+    std::printf("XS (CPU): (%.7g +- %.3g) pb = BW %+.3g sigma\n", mean_pb_cpu, err_pb_cpu, (mean_pb_cpu-bw_pb)/err_pb_cpu);
+    std::printf("XS (GPU): (%.7g +- %.3g) pb = BW %+.3g sigma\n", mean_pb_gpu, err_pb_gpu, (mean_pb_gpu-bw_pb)/err_pb_gpu);
 }
 
 int main() {
